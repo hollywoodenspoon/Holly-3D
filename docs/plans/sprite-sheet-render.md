@@ -1,6 +1,6 @@
 # Plan: Sprite Sheet Render (N-direction sprite sheets from a scene object)
 
-Status: **plan only, for review.** No code has been written for it yet.
+Status: **plan, decisions answered (§10).** No code has been written for it yet.
 
 ## 1. Goal
 
@@ -68,7 +68,7 @@ Gaps in today's sprite mode:
 - **Camera:** orthographic at a pitch preset (2:1 game, true isometric, top-down, side) or a custom angle. Grid alignment is either screen-facing (units) or diamond 45° (buildings on an isometric tile grid).
 - **Scale:** fixed **pixels per metre**, shared by every sprite made with the same profile, or fit-to-object.
 - **Lighting:** follows the camera (default) or stays fixed in the world.
-- **Animation:** Still, Smoke and Fire Simulation, Timeline clips (after Timeline T1), and optionally a Pose Cycle for characters before then. Each has a frame range, a step and a per-frame duration.
+- **Animation:** Still, Smoke and Fire Simulation, Timeline clips (the Animation & Timeline framework is built first). Each has a frame range, a step and a per-frame duration.
 - **Pixel art:**
   - supersample, then a sharp or smooth downscale;
   - an alpha threshold;
@@ -134,8 +134,7 @@ All of it is saved in the scene (serde, `#[serde(default)]`) and in named profil
 A `FrameSource` steps a scene copy to frame *k* and returns false on cancel, the same contract as `sequence::show_frame`.
 - **Still:** one frame.
 - **Simulation:** existing smoke and fire frame stepping, with start, end and step.
-- **Timeline clip** (Phase D, needs Timeline T1): a named range of the timeline. Several clips (Idle, Walk, Attack) go in one sheet as tags. This is the Ilex version of Isometrify's "every action" loop.
-- **Pose Cycle** (optional interim, decision below): an ordered list of character poses (Easy Pose presets or pose files) blended in N steps. It gives simple walk and idle cycles for characters before the timeline exists.
+- **Timeline clip** (Phase D; the timeline is built first, decision 5): a named range of the timeline. Several clips (Idle, Walk, Attack) go in one sheet as tags. This is the Ilex version of Isometrify's "every action" loop.
 
 Every frame gets `duration_ms` from the clip's frame rate × step.
 
@@ -241,7 +240,7 @@ New `src/render/sprites/`, with sprite code moved out of `turntable.rs`:
 | `render/sprites/directions.rs` | direction sets, naming, yaw, diamond offset | 120 |
 | `render/sprites/camera.rs` | ortho sprite camera, pixels-per-metre, pixel-snapped pivot, union-of-frames fit | 150 |
 | `render/sprites/lighting.rs` | follow-camera light, sun and HDRI rotation on a `RenderScene` copy | 100 |
-| `render/sprites/frames.rs` | `FrameSource`: Still, Simulation, Pose Cycle, Timeline (stub until T1) | 180 |
+| `render/sprites/frames.rs` | `FrameSource`: Still, Simulation, Timeline clip | 160 |
 | `render/sprites/pixel.rs` | supersample downscale, alpha cut, pixel outline | 200 |
 | `render/sprites/palette.rs` | built-in palettes, `.hex`/`.gpl`/`.png` loading, sheet-wide median cut, nearest snap | 220 |
 | `render/sprites/pack.rs` | trim modes, layouts, padding, extrude, pow2, wrapping | 240 |
@@ -297,10 +296,12 @@ Edited:
   - key order is stable;
   - a still 8-direction sheet still has the `frames.SE.frame` fields.
 - **Determinism:** rendering a tiny scene twice (Classic renderer, 16 px cells, fixed seed) gives byte-identical PNG and JSON.
-- **End to end:** box primitive, 4 directions × 3 frames (Simulation or Pose Cycle), written to a temp folder; the PNG size and JSON frames match. Same pattern as today's `sprite_sheet_renders_to_disk`.
+- **End to end:** box primitive, 4 directions × 3 frames (Simulation, and a Timeline clip once it exists), written to a temp folder; the PNG size and JSON frames match. Same pattern as today's `sprite_sheet_renders_to_disk`.
 - **UI:** `every_action_has_a_button`, plus an action-run test that opens the dialog.
 
 ## 9. Build phases
+
+**Order (decision 5):** Animation & Timeline T1–T3 (ROADMAP) comes first. Sprite phases A–C don't depend on it and can follow straight after it. Phase D then adds Timeline clips.
 
 Each phase ends with `cargo clippy --all-targets` clean, the lib tests passing, no file over 350 lines, and a commit and push.
 
@@ -316,34 +317,30 @@ Each phase ends with `cargo clippy --all-targets` clean, the lib tests passing, 
   - actions and layout;
   - Turntable dialog link;
   - help and screenshots.
-- **Phase D, animation (≈ 0.5 day plus the timeline):**
-  - `FrameSource` with Still and Simulation clips, durations and tags;
-  - Pose Cycle if chosen;
-  - the Timeline clip source once Timeline T1 (keys) and T3 (render sequences) exist.
+- **Phase D, animation (≈ 0.5 day, after Timeline T1–T3):**
+  - `FrameSource` with Still, Simulation and **Timeline clip** sources;
+  - named clips (Idle, Walk, Attack…) from timeline ranges, with durations and tags;
+  - no interim Pose Cycle (decision 5).
 - **Phase E, pipeline (≈ 0.5 day):**
   - `examples/render_sprites.rs`;
   - Shadow as a separate sheet (via the Shadow Catcher);
   - a short "importing into a C# engine" note in Help with the JSON fields.
 
-## 10. Decisions for Holly
+## 10. Decisions (answered by Holly)
 
-1. **Default directions:** 8 (RTS units) or 4. And the order and naming:
-   - clockwise from N with compass names (today's layout); or
-   - match the RTS engine's own direction indices (to be checked against that engine's docs before Phase A).
-2. **Default elevation:** 30° (2:1 pixel-art tiles, today's default), true isometric 35.264°, or 45°.
-3. **Output size:**
-   - cell size (e.g. 64 × 64 for units, 128 or 256 for buildings);
-   - **pixels per metre** for the whole game (e.g. 32 px/m), so every unit shares one scale.
-4. **Lighting default:** Follow Camera (same light side in every direction, recommended) or Fixed World.
-5. **Animation before the timeline:** wait for Timeline T1 to land, or build the interim **Pose Cycle** for characters now.
-6. **Pixel look defaults:**
-   - Sharp vs Smooth downscale;
-   - alpha cut on or off;
-   - palette (none, Auto 32, or a palette file you already use in the Potentiality Engine);
-   - 1 px outline on or off.
-7. **Trim default:** Shared (simple, one cell size) or Per Frame (smaller sheets; the engine applies offsets).
-8. **Sheet layout default:** one sheet with rows = directions, or one sheet per direction or per clip.
-9. **Shadows:** baked into the sprite, a separate shadow sheet, or none.
+Everything below is a **setting in the dialog and in saved profiles**. The defaults are what a new profile starts with.
+
+| # | Topic | Holly's answer | Plan |
+|---|---|---|---|
+| 1 | Directions | Customizable | 4 / 8 / 16 / custom N (1–64), start angle, clockwise or counter-clockwise, names Compass / Index / Degrees, plus a **Custom Names** list (one name per direction) to match any engine's order. Default: 8, clockwise from N, Compass. |
+| 2 | Elevation | Customizable | Presets 30° (2:1), 35.264° (true isometric), 45°, 0° (side), plus a free **Custom** spinner (0–90°) and the Screen / Diamond 45° grid choice. Default: 30°. |
+| 3 | Size | Options for different sizes | **Cell size presets:** 16, 24, 32, 48, 64, 96, 128, 192, 256, 512 px, square or **W × H custom**. **Pixels-per-metre presets:** 8, 16, 24, 32, 48, 64, plus custom, or **Fit Object**. Profiles carry both, e.g. "Unit 64 px @ 32 px/m", "Building 256 px @ 32 px/m", "Icon 32 px Fit". Default: 64 × 64 @ 32 px/m. |
+| 4 | Lighting | Customizable | Follow Camera / Fixed World, plus a **Light Angle** spinner that turns the followed rig, so the light side is a choice. Default: Follow Camera. |
+| 5 | Animation | Build the animation framework first | **Animation & Timeline T1–T3** (keys, time slider and playback, render to image sequences) is built **before** this feature's animation phase. Sprite phases A–C can run before or after it; Phase D uses Timeline clips directly, so the interim Pose Cycle is dropped. |
+| 6 | Pixel look | Customizable | Every step is optional and set per profile: supersample 1/2/4×, Sharp / Smooth downscale, alpha cut on/off + threshold, palette None / built-in / file / Auto N, outline on/off + colour + 4/8-connected, the 3D ink outline on/off. Default: 4× Sharp, alpha cut 0.5, no palette, no outline. |
+| 7 | Trim | "Which is the best?" | **Shared trim is the default; Per Frame stays an option.** Shared: every frame keeps one cell size and the pivot stays the same pixel in every direction and frame, so the engine draws each sprite at a fixed offset with no per-frame maths. This suits RTS units, which are drawn many times a frame. It still crops the empty margin around the whole animation, which is most of the waste. Per Frame packs tighter (often 20–40 % smaller sheets for long, wide animations) but needs the per-frame offset from the JSON at draw time. Use it for big effects or very large sheets. **None** is also kept. |
+| 8 | Layout | Separate or with a layout | **Layout** choice: Single sheet (rows = directions, columns = frames), One sheet per direction, One sheet per clip, One sheet per clip × direction. Each has its own JSON, or one combined JSON for all sheets (a toggle). Plus padding, extrude, power of two and max width. Default: Single sheet. |
+| 9 | Shadows | Customizable | None / Baked In / Separate Sheet (same layout and rects, from the Shadow Catcher), plus Shadow Opacity and a Flatten-to-Colour option for a plain pixel-art drop shadow. Default: None. |
 
 ## 11. Out of scope and risks
 
