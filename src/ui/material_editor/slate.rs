@@ -110,9 +110,9 @@ fn layout(m: &Material, canvas: Rect, st: &SlateState) -> Layout {
     };
     // Wired nodes sit level with their socket, stacked so they never overlap.
     let mut next_y = f32::MIN;
-    for c in 0..6 {
+    for (c, map) in m.maps.iter().enumerate().take(6) {
         let y = (mat.top() + 30.0 + c as f32 * ROW + ROW * 0.5 - NODE.y * 0.5).max(next_y);
-        if let Some(n) = &m.maps[c].node {
+        if let Some(n) = &map.node {
             // Its inputs stack to its left.
             let inputs = n.input_count();
             next_y = y + inputs.max(1) as f32 * (NODE.y + 6.0);

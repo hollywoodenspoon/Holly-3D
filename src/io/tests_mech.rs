@@ -44,7 +44,7 @@ fn nodes_sit_on_their_pivots() {
     let (items, parents) = s.mech_items(&sp, ground);
     assert_eq!(items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(), ["body", "turret", "gun"]);
     assert_eq!(parents, [None, None, Some(1)]);
-    let world_gun = ground * items[1].transform.matrix() * items[2].transform.matrix();
+    let world_gun = ground * items[1].transform * items[2].transform;
     assert!(world_gun.transform_point3(Vec3::ZERO).distance(g.at) < 1e-3);
     assert!(items.iter().all(|i| !i.mesh.polygons.is_empty()));
 }

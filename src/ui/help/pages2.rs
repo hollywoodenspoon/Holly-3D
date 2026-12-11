@@ -304,7 +304,7 @@ pub const CREDITS: Page = Page {
 };
 
 /// Every page, in topic order.
-pub const ALL: [Page; 20] = [
+pub const ALL: [Page; 21] = [
     BASICS, CREATE, TRANSFORM, EDIT_POLY, MODIFIERS, SPLINES, MATERIALS, PAINT, SKY, RENDER, GHOSTTOWN, MECH, CAD, FILES, PREFS, CRASH,
     CHARACTERS, NAMES, MECH_STATES, HOTKEYS, CREDITS,
 ];
