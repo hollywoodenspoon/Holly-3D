@@ -107,6 +107,13 @@ In rough order. Each piece is committed and pushed as it's finished, with tests,
   3. **C:** the Sprite Sheet Render dialog with a live preview of one direction, and profiles.
   4. **D:** animated sheets from Timeline clips (needs T1–T3).
   5. **E:** headless batch tool and separate shadow sheets.
+- **Splats** — plan: [`docs/plans/splats.md`](docs/plans/splats.md). Ilex becomes the modelling tool for the Potentiality Engine's splat pixel-art look: bake any object to splats (small oriented discs with position, size, normal, colour, material ID and palette slot), export `.ilsplat` and Gaussian `.ply`, preview in pixel-art style, and build SDF objects. Decisions 1–15 at the end of the plan are still open.
+  1. **A + B:** Bake to Splats (live and baked), `.ilsplat` and `.ply` export / import, `examples/export_splats.rs`, basic viewport draw.
+  2. **C:** material palette slots, Palette Editor, `.ilpalette`, gray encoding, shading model → splat look table.
+  3. **D:** sorted splat drawing, LOD, Pixel Art Preview (384×216, bands, palette snap, outlines), Game Camera, F9 Pixel Art renderer.
+  4. **E:** SDF objects (primitives, smooth ops, noise, repeat, sculpt strokes), marching cubes, `.ilsdf` recipe.
+  5. **F:** splat select, edit and paint (PaintBox floater on splats, Erase, Palette Slot).
+  6. **G (later):** splat terrain: sculpted height map, chunked bake, 8×8-per-tile terrain-number grid export.
 - **Liquids:** the next part of the Clouds / Smoke / Pyro plan (https://claude.ai/artifact/XUnpQpB8qDCb5bTCPGQ51x).
 
 ### 2. Prefab Library, remaining waves (vehicles H4 paused until Holly says go)
