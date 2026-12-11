@@ -23,6 +23,10 @@ fn emission(ui: &mut egui::Ui, t: &mut Track, m: &mut Material) {
     ui.add_enabled_ui(m.preserve_emission_texture, |ui| ui.label("Direct Camera Brightness"));
     ui.add_enabled_ui(m.preserve_emission_texture, |ui| t.r(max_spinner_range(ui, &mut m.direct_camera_brightness, 0.01, 1.0, 0.0..=2.0)));
     ui.end_row();
+    ui.label("Team Colour");
+    t.r(ui.checkbox(&mut m.team_colour, "Team Coloured"))
+        .on_hover_text("Export States puts every face with this material on the shared 'teamcolor' material");
+    ui.end_row();
 }
 
 /// "Alpha: Blend / Cut-out": how texture alpha and Opacity show.

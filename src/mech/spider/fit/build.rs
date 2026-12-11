@@ -123,6 +123,7 @@ pub fn build(s: &mut Scene, ids: &[ObjId], mut parts: Vec<Part>, roles: &Roles, 
         repivot(s, ids[i], &parts[i].mesh, c, Quat::IDENTITY, id, name);
         join(s, JointKind::Rigid, ids[i], ids[p], c, Vec3::Z);
     }
+    (s.assembly.turret, s.assembly.gun) = (Some(turret), Some(gun));
     s.solve_assembly();
     Built { rig: SpiderRig { hull, legs, turret, gun }, cut }
 }

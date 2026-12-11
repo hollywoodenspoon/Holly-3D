@@ -78,6 +78,15 @@ pub fn export(ed: &mut Editor, selected_only: bool) {
     }
 }
 
+/// Tools -> Pose States & Mech Export -> Export States (.glb)…
+pub fn export_states(ed: &mut Editor) {
+    let d = rfd::FileDialog::new().add_filter(Format::Glb.label(), &["glb"]).set_file_name("mech.glb");
+    if let Some(p) = d.save_file() {
+        let r = ed.export_pose_states(&p).map(|_| ());
+        ed.report(r);
+    }
+}
+
 pub fn menu(ui: &mut egui::Ui, ed: &mut Editor) {
     let any_selected = ed.scene.objects.values().any(|o| o.selected);
     let items: [MenuItem; 7] = [

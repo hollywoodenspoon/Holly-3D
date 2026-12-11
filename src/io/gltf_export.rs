@@ -159,6 +159,37 @@ pub fn export(path: &Path, items: &[MeshItem], binary: bool) -> Result<(), Strin
     std::fs::write(path, serde_json::to_string_pretty(&doc).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
 }
 
+/// A `.glb` whose node `i` is a child of node `parents[i]` (each item's
+/// transform is relative to its parent). Materials keep their plain
+/// names (no `_ID` suffix), so shared materials such as `teamcolor` read
+/// the same in every node.
+pub fn export_tree(path: &Path, items: &[MeshItem], parents: &[Option<usize>]) -> Result<(), String> {
+    let (mut doc, bin) = build(items, None);
+    for (i, item) in items.iter().enumerate() {
+        for prim in doc["meshes"][i]["primitives"].as_array().cloned().unwrap_or_default() {
+            let (Some(mi), Some(id)) = (prim["material"].as_u64(), prim["extras"]["ilex"]["mat_id"].as_u64()) else { continue };
+            doc["materials"][mi as usize]["name"] = json!(item.material_for(id as u16).name);
+        }
+    }
+    let mut roots = vec![];
+    for (i, p) in parents.iter().enumerate().take(items.len()) {
+        match p {
+            Some(p) if *p < items.len() && *p != i => {
+                let kids = &mut doc["nodes"][*p]["children"];
+                if kids.is_null() {
+                    *kids = json!([]);
+                }
+                if let Some(k) = kids.as_array_mut() {
+                    k.push(json!(i));
+                }
+            }
+            _ => roots.push(i),
+        }
+    }
+    doc["scenes"][0]["nodes"] = json!(roots);
+    std::fs::write(path, glb_bytes(&doc, &bin)).map_err(|e| e.to_string())
+}
+
 /// GLB container: 12-byte header, JSON chunk, BIN chunk (4-byte aligned).
 pub fn glb_bytes(doc: &Value, bin: &[u8]) -> Vec<u8> {
     let mut json = serde_json::to_vec(doc).unwrap_or_default();

@@ -101,6 +101,7 @@ In rough order. Each piece is committed and pushed as it's finished, with tests,
   4. **T4:** keys on modifier, primitive, material, light and environment settings.
   5. **T5:** Curve Editor and Dope Sheet.
   6. **T6:** animated mech joints and IK, for walk cycles.
+  - **Done first (status §82):** Pose States + Export States, named still poses of a jointed mech exported as body / turret / gun `.glb` files for sprite renders.
 - **Sprite Sheet Render** — plan: [`docs/plans/sprite-sheet-render.md`](docs/plans/sprite-sheet-render.md). Renders an object from 4 / 8 / 16 / custom directions into pixel-art sprite sheets with JSON (pivot, trim, clips) for game engines. Every setting is customizable and saved in profiles. Roughly 3–4 days; the animation phase comes after Timeline T1–T3.
   1. **A:** still sprites: directions, pixels-per-metre camera, follow-camera lighting, layouts, trim, JSON.
   2. **B:** pixel-art options: downscale, alpha cut, palettes, 1 px outline.

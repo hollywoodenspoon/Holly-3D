@@ -1,7 +1,7 @@
 //! Help page content, part 2, and the full page list.
 
 use super::pages::*;
-use super::pages3::{CHARACTERS, NAMES};
+use super::pages3::{CHARACTERS, MECH_STATES, NAMES};
 use crate::editor::CommandTab;
 use crate::ui::actions::Action;
 use Block::*;
@@ -306,7 +306,7 @@ pub const CREDITS: Page = Page {
 /// Every page, in topic order.
 pub const ALL: [Page; 20] = [
     BASICS, CREATE, TRANSFORM, EDIT_POLY, MODIFIERS, SPLINES, MATERIALS, PAINT, SKY, RENDER, GHOSTTOWN, MECH, CAD, FILES, PREFS, CRASH,
-    CHARACTERS, NAMES, HOTKEYS, CREDITS,
+    CHARACTERS, NAMES, MECH_STATES, HOTKEYS, CREDITS,
 ];
 
 pub fn index_of(id: &str) -> usize {

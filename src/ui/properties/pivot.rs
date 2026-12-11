@@ -31,4 +31,5 @@ pub fn show(ui: &mut egui::Ui, ed: &mut Editor) {
         }
     });
     super::assembly::show(ui, ed);
+    super::pose_states::show(ui, ed);
 }

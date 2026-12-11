@@ -2,6 +2,7 @@
 //! accent colour) and whether it can run right now (greyed-out buttons).
 
 use super::Action;
+use crate::editor::mech::pose_states::MechFlag;
 use crate::editor::{CommandTab, Editor, Tool, TransformMode};
 use crate::mesh::SubObject;
 use crate::mesh::ops::PolyOp;
@@ -70,6 +71,11 @@ impl Action {
             Align => ed.start_align(),
             Isolate => ed.toggle_isolate(),
             JointTool => ed.toggle_joint_tool(),
+            SavePoseState => ed.save_pose_state(),
+            ExportPoseStates => file_menu::export_states(ed),
+            SetTurret => ed.set_mech_flag(MechFlag::Turret),
+            SetMainGun => ed.set_mech_flag(MechFlag::Gun),
+            MarkTeamColour => ed.mark_team_colour(),
             ContactSets => ed.toggle_contacts(),
             Paint => ed.toggle_paint(),
             ConvertToPoly => ed.convert_to_editable_poly(),
@@ -218,6 +224,10 @@ impl Action {
             SelectRing | SelectLoop => edge_like,
             RemoveSubObjects => matches!(ed.sub, SubObject::Vertex | SubObject::Edge | SubObject::Border) && ed.in_sub_object(),
             RepeatLast => ed.in_sub_object(),
+            SavePoseState => !ed.scene.assembly.joints.is_empty(),
+            ExportPoseStates => ed.scene.assembly.turret.is_some(),
+            SetTurret | SetMainGun => ed.current().is_some(),
+            MarkTeamColour => ed.in_sub_object() && ed.sub == SubObject::Polygon,
             Constrain(c) => ed.spline_level() == Some(c.level()),
             Sky(_) => ed.scene.environment.sky.mode != SkyMode::Off || self != Sky(SkyPreset::Off),
             _ => true,
