@@ -2,6 +2,8 @@
 //! Mech primitives (Create tab): Gear, Hydraulic Piston and Hose. Each
 //! change is one undo step.
 
+pub mod pose_states;
+
 use super::*;
 use crate::assembly::Frame;
 use crate::assembly::mount::{Mount, piston_at};

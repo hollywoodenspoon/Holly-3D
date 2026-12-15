@@ -178,6 +178,10 @@ pub struct Material {
     /// Brush Strokes rollout: painted normals.
     #[serde(default)]
     pub brush: brush::BrushStrokes,
+    /// Team Colour: Export States writes this material's faces to the
+    /// shared `teamcolor` material, which game engines recolour per team.
+    #[serde(default)]
+    pub team_colour: bool,
 }
 
 impl Default for Material {
@@ -211,6 +215,7 @@ impl Default for Material {
             alpha_cutout: false,
             volume: Default::default(),
             brush: Default::default(),
+            team_colour: false,
         }
     }
 }

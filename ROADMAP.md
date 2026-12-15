@@ -101,12 +101,21 @@ In rough order. Each piece is committed and pushed as it's finished, with tests,
   4. **T4:** keys on modifier, primitive, material, light and environment settings.
   5. **T5:** Curve Editor and Dope Sheet.
   6. **T6:** animated mech joints and IK, for walk cycles.
+  - **Done first (status §82):** Pose States + Export States, named still poses of a jointed mech exported as body / turret / gun `.glb` files for sprite renders.
 - **Sprite Sheet Render** — plan: [`docs/plans/sprite-sheet-render.md`](docs/plans/sprite-sheet-render.md). Renders an object from 4 / 8 / 16 / custom directions into pixel-art sprite sheets with JSON (pivot, trim, clips) for game engines. Every setting is customizable and saved in profiles. Roughly 3–4 days; the animation phase comes after Timeline T1–T3.
   1. **A:** still sprites: directions, pixels-per-metre camera, follow-camera lighting, layouts, trim, JSON.
   2. **B:** pixel-art options: downscale, alpha cut, palettes, 1 px outline.
   3. **C:** the Sprite Sheet Render dialog with a live preview of one direction, and profiles.
   4. **D:** animated sheets from Timeline clips (needs T1–T3).
   5. **E:** headless batch tool and separate shadow sheets.
+- **RTS Base Prefabs** — plan: [`docs/plans/rts-base-prefabs.md`](docs/plans/rts-base-prefabs.md). About 23 original buildings and field works for an isometric RTS base (core, advanced, real-world modern fortifications: sandbags, blast barriers, pillboxes, foxholes, razor wire, tank barriers; props; no super-weapons), each with Build Progress states, five damage states built on Ruin, working parts (dish, turret, doors) and Export RTS States (one .glb per state + JSON). About 6–7 days; decisions answered (trenches paused), core buildings first.
+- **Splats** — plan: [`docs/plans/splats.md`](docs/plans/splats.md). Ilex becomes the modelling tool for the Potentiality Engine's splat pixel-art look: bake any object to splats (small oriented discs with position, size, normal, colour, material ID and palette slot), export `.ilsplat` and Gaussian `.ply`, preview in pixel-art style, and build SDF objects. Decisions 1–15 at the end of the plan are still open.
+  1. **A + B:** Bake to Splats (live and baked), `.ilsplat` and `.ply` export / import, `examples/export_splats.rs`, basic viewport draw.
+  2. **C:** material palette slots, Palette Editor, `.ilpalette`, gray encoding, shading model → splat look table.
+  3. **D:** sorted splat drawing, LOD, Pixel Art Preview (384×216, bands, palette snap, outlines), Game Camera, F9 Pixel Art renderer.
+  4. **E:** SDF objects (primitives, smooth ops, noise, repeat, sculpt strokes), marching cubes, `.ilsdf` recipe.
+  5. **F:** splat select, edit and paint (PaintBox floater on splats, Erase, Palette Slot).
+  6. **G (later):** splat terrain: sculpted height map, chunked bake, 8×8-per-tile terrain-number grid export.
 - **Liquids:** the next part of the Clouds / Smoke / Pyro plan (https://claude.ai/artifact/XUnpQpB8qDCb5bTCPGQ51x).
 
 ### 2. Prefab Library, remaining waves (vehicles H4 paused until Holly says go)

@@ -120,6 +120,7 @@ pub fn spawn_railgun(s: &mut Scene, at: Vec3) -> SpiderRig {
     let gun = part(s, "Spider_Railgun".into(), railgun::railgun(), gun_at, Quat::IDENTITY);
     join(s, hinge(-180.0, 180.0, false), turret, hull, ring, Vec3::Z);
     join(s, hinge(limits::GUN_LIFT.0, limits::GUN_LIFT.1, true), gun, turret, gun_at, Vec3::NEG_X);
+    (s.assembly.turret, s.assembly.gun) = (Some(turret), Some(gun));
     s.solve_assembly();
     SpiderRig { hull, legs, turret, gun }
 }

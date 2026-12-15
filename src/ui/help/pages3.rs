@@ -103,3 +103,33 @@ pub const NAMES: Page = Page {
         ShowMe("Open Render Setup", Show::Act(Action::RenderSetup)),
     ],
 };
+
+pub const MECH_STATES: Page = Page {
+    id: "mech-states",
+    title: "19. Pose States & Mech Export",
+    blocks: &[
+        P("Save named poses of a jointed model and export each one as a .glb split into body, turret and gun, ready for sprite renders."),
+        H("Flag the turret and gun"),
+        Steps(&[
+            "Select the turning turret and click Set as Turret (Hierarchy tab > Pose States & Mech Export, or Tools > Pose States & Mech Export). Select the main gun and click Set as Main Gun. Click again to unflag. The built-in spider mech comes flagged.",
+            "The gun must be carried by the turret through a joint.",
+        ]),
+        H("Save states"),
+        Steps(&[
+            "Pose the model with the joints or IK Drag, then click Save State. Rename a state in its box.",
+            "Load puts the model back in that pose; Update overwrites the state with the current pose; 🗑 deletes it. Every step can be undone.",
+        ]),
+        H("Team colour"),
+        Steps(&[
+            "Tick Team Coloured on a material in the Material Editor (M) to mark all its faces, or select polygons (4) and click Mark as Team Colour (ID 64) to mark single faces.",
+            "On export all of them share one material named teamcolor.",
+        ]),
+        H("Export States"),
+        Steps(&[
+            "Click Export States… and pick a name, for example mech.glb. You get mech_<state>.glb for every state (or mech_current.glb when there are none) and mech.json.",
+            "Each .glb has the nodes body, turret and gun; gun is a child of turret. The turret's origin sits on its turning axis and the gun's on its pitch axis, so a sprite renderer can turn or elevate them. Units are metres, +Y up, +Z forward.",
+            "mech.json lists the states and files, the turret and gun pivots, axes and limits, and the turret angle and gun pitch of every state.",
+        ]),
+        ShowMe("Save a Pose State", Show::Act(Action::SavePoseState)),
+    ],
+};

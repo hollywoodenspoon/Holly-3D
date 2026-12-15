@@ -7,10 +7,13 @@ pub mod fbx_import;
 pub mod fbx_smoothing;
 pub mod gltf_export;
 pub mod gltf_import;
+pub mod mech_export;
 pub mod obj;
 pub mod scene_file;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_mech;
 
 use crate::materials::Material;
 use crate::mesh::EditablePoly;

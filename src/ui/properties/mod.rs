@@ -5,6 +5,7 @@
 //! height are remembered in Preferences.
 
 mod assembly;
+mod pose_states;
 mod camera_params;
 mod characters;
 mod create;

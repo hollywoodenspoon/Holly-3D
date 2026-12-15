@@ -39,6 +39,8 @@ const SUB_LEVELS: &[Entry] = &[
 const DISPLAY: &[Entry] =
     &[A(HideSelected), A(HideUnselected), A(UnhideAll), Sep, A(FreezeSelected), A(UnfreezeAll), Sep, A(SeeThrough), A(ShadowCatcher), A(Isolate)];
 
+const MECH_EXPORT: &[Entry] = &[A(SavePoseState), A(SetTurret), A(SetMainGun), A(MarkTeamColour), Sep, A(ExportPoseStates)];
+
 const CONSTRAINTS: &[Entry] = &[
     A(Constrain(SplineConstraint::Parallel)),
     A(Constrain(SplineConstraint::Perpendicular)),
@@ -110,6 +112,7 @@ pub const MENUS: &[(&str, &[Entry])] = &[
             A(Paint),
             A(JointTool),
             A(ContactSets),
+            Entry::Sub("Pose States & Mech Export", MECH_EXPORT),
             A(BuildingsBrowser),
             A(CharacterStudio),
             A(FaceCloner),

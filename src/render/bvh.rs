@@ -165,8 +165,9 @@ impl Bvh {
                 continue;
             }
             if n.count > 0 {
-                for i in n.start as usize..(n.start + n.count) as usize {
-                    if let Some((t, u, v)) = intersect(&self.tris[i], o, d)
+                let first = n.start as usize;
+                for (i, tri) in self.tris[first..first + n.count as usize].iter().enumerate().map(|(k, t)| (first + k, t)) {
+                    if let Some((t, u, v)) = intersect(tri, o, d)
                         && t > 1e-4
                         && t < limit
                     {

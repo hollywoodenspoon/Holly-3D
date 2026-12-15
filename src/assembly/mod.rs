@@ -15,6 +15,7 @@ pub mod ik;
 pub mod links;
 pub mod mirror;
 pub mod mount;
+pub mod poses;
 pub mod solve;
 #[cfg(test)]
 mod tests;
@@ -22,6 +23,8 @@ mod tests;
 mod tests_ik;
 #[cfg(test)]
 mod tests_links;
+#[cfg(test)]
+mod tests_poses;
 
 use crate::scene::ObjId;
 use bevy::math::{Quat, Vec3};
@@ -199,6 +202,15 @@ pub struct Assembly {
     pub contact_members: Vec<ObjId>,
     #[serde(default)]
     pub links: Vec<MotionLink>,
+    /// Pose States (saved poses), in list order.
+    #[serde(default)]
+    pub poses: Vec<poses::PoseState>,
+    /// The part flagged as the turning turret (Export States).
+    #[serde(default)]
+    pub turret: Option<ObjId>,
+    /// The part flagged as the main gun (pitches; carried by the turret).
+    #[serde(default)]
+    pub gun: Option<ObjId>,
 }
 
 impl Assembly {

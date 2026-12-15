@@ -25,6 +25,9 @@ pub fn show(ui: &mut egui::Ui, ed: &mut Editor) {
             }
             max_spinner_range(ui, &mut ed.select_id, 0.1, 1, 1..=64);
         });
+        if ui.button("Mark as Team Colour (ID 64)").on_hover_text("Export States puts these faces on the shared 'teamcolor' material").clicked() {
+            ed.mark_team_colour();
+        }
     });
     rollout(ui, "Polygon: Smoothing Groups", true, |ui| {
         let (all, any) = ed
