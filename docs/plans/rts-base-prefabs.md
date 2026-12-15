@@ -4,7 +4,7 @@ Status: **plan, decisions open (§9).** No code has been written for it yet.
 
 ## 1. Goal
 
-A new set of Demiurge prefabs for a classic isometric real-time-strategy base: headquarters, power, barracks, factories, refinery, radar, airfield, defences and walls. Every building can show:
+A new set of Demiurge prefabs for a classic isometric real-time-strategy base: headquarters, power, barracks, factories, refinery, radar, airfield, and real-world field fortifications (sandbags, pillboxes, foxholes, trenches, barbed wire, tank barriers). There are no super-weapons. Every building can show:
 - **Build-up states**, from an empty marked-out pad to the finished building;
 - **Damage states**, from intact to a burnt-out shell on its pad;
 - **Working parts**: a dish that turns, a turret that aims, a door that opens.
@@ -32,28 +32,36 @@ A new Prefab Library category, **RTS Base**, with four sub-groups. Each entry li
 ### A. Core buildings (wave 1)
 1. **Command Centre**: the main base building; a big footprint, a mast and a roof dish.
 2. **Power Plant**: a block with a stack or cooling tower and transformers; a smoke point at the top.
-3. **Advanced Power Plant**: a reactor dome or turbine hall; a glow on the roof.
-4. **Barracks**: low blocks, a parade pad, a flag mast; the door opens.
-5. **Vehicle Factory**: a wide arched hangar with a roller door that opens, and a gantry crane.
-6. **Ore Refinery**: tanks and silos, a conveyor or unloading dock, and an arm that swings.
-7. **Storage Silo**: a pair of silos; the fill level shows.
-8. **Radar / Comms Centre**: a lattice mast and a dish that turns.
+3. **Barracks**: low blocks, a parade pad, a flag mast; the door opens.
+4. **Vehicle Factory**: a wide arched hangar with a roller door that opens, and a gantry crane.
+5. **Ore Refinery**: tanks and silos, a conveyor or unloading dock, and an arm that swings.
+6. **Storage Silo**: a pair of silos; the fill level shows.
+7. **Radar / Comms Centre**: a lattice mast and a dish that turns.
 
 ### B. Advanced buildings (wave 2)
-9. **Airfield**: a runway pad with markings, a control tower and a hangar.
-10. **Helipad**: a pad with an "H" or ring marking, landing lights and a small hut.
-11. **Naval Yard**: a dock on water, a crane and a slipway.
-12. **Tech Lab**: a modern block with glass, domes and antennas.
-13. **Repair Bay**: an open pad with an overhead gantry and arms.
-14. **Super-weapon**: an original Ilex design, for example an orbital uplink dish or a missile silo with doors that open.
+8. **Airfield**: a runway pad with markings, a control tower and a hangar.
+9. **Helipad**: a pad with an "H" or ring marking, landing lights and a small hut.
+10. **Naval Yard**: a dock on water, a crane and a slipway.
+11. **Tech Lab**: a modern block with glass and antennas.
+12. **Repair Bay**: an open pad with an overhead gantry and arms.
 
-### C. Defences and walls (wave 3)
-15. **Wall pieces**: concrete, sandbag and chain-link, as straight, corner, T, end and gate pieces that snap on the cell grid. They can also run along a spline.
-16. **Gate**: it opens.
-17. **Gun Turret**: a turret and gun, using the existing Turret / Main Gun flags.
-18. **Anti-Air Turret**: a twin or quad launcher.
-19. **Pillbox / Bunker**: a low concrete dome with slits and sandbags.
-20. **Watchtower and Searchlight Tower**: the light turns.
+No super-weapons and no Advanced Power Plant.
+
+### C. Field fortifications (wave 3: real-world, grounded designs)
+13. **Sandbags**: sandbag walls (straight, curved, corner, along a spline), sandbag rings for a machine-gun nest or mortar pit, and sandbag-lined windows and doorways. Bags are laid in staggered courses, slightly squashed, with seeded variety; the height is set in courses.
+14. **Pillboxes**: hexagonal, round and square concrete pillboxes with firing slits, a blast wall in front of the entrance, optional earth banked up to the slits, and a camouflage net option. Low, half-buried and two-storey variants.
+15. **Bunker**: a larger buried command or shelter bunker, with an earth mound, concrete entrance, stair down, ventilation pipes and an aerial.
+16. **Foxholes**: one- and two-man holes with a spoil berm and a sandbag lip; a weapon pit variant with a firing step.
+17. **Trenches**: drawn along a spline. Options: straight or zig-zag (fire bays and traverses), depth, width, revetments (timber planks, wattle, corrugated sheet, sandbags), duckboards on the floor, a firing step, parapet and parados berms, dugout entrances, and a communication-trench variant.
+18. **Barbed wire**: concertina coils (single, double, triple stack), wire on wooden or iron screw pickets, a double-apron fence, and low trip wire. Thin geometry, so it reads in renders; at sprite size it falls back to a cheaper look (decision 10).
+19. **Tank barriers (Panzersperre)**: concrete dragon's teeth in rows, steel Czech hedgehogs, concrete blocks and cylinders, rail-section posts, and an anti-tank ditch with a spoil bank.
+20. **Other field works**: machine-gun nest, mortar pit, gun pit or revetment for a parked vehicle (an earth horseshoe), observation post, checkpoint with a barrier boom that lifts, camouflage nets over poles.
+21. **Walls and gate**: concrete and chain-link wall pieces (straight, corner, T, end, gate) on the cell grid or along a spline; the gate opens.
+22. **Towers**: a wooden or steel watchtower, and a searchlight tower whose light turns.
+23. **Gun emplacements**: a sandbagged or concrete gun position with a turret and gun, using the existing Turret / Main Gun flags; an anti-aircraft gun pit.
+
+#### Digging into the ground
+Foxholes, trenches, pits, ditches and buried bunkers go **below Z = 0**. With a ground tile on, the tile is cut so the hole shows. Without one, the prefab brings its own small patch of ground with the hole in it. On Terrain, the Drop on Surfaces option places it, and a later step can cut the terrain itself (decision 11).
 
 ### D. Base props (wave 4)
 Tents, fuel tanks, ammo crates, container stacks, comm towers, barrels, sandbag rings, floodlights, parked trucks and forklifts. Most of these already exist and get an RTS look.
@@ -72,6 +80,8 @@ A **Build Progress** spinner (0–100 %) on every RTS prefab, plus a **Build Ste
 ### How it builds
 Every part the generator makes is tagged with a **build stage**:
 
+Buildings:
+
 | Stage | What shows |
 |---|---|
 | 0. Marked out | The pad outline, corner stakes, a few crates |
@@ -80,6 +90,18 @@ Every part the generator makes is tagged with a **build stage**:
 | 3. Walls | The walls rise behind the scaffold, cut off by a rising level |
 | 4. Roof and fittings | The roof, roof clutter, doors and windows go in |
 | 5. Complete | The scaffold is gone and the team trim is on |
+
+Field works build in their own order:
+
+| Stage | What shows |
+|---|---|
+| 0. Marked out | Tape or stakes along the line |
+| 1. Half dug | The hole at half depth, a spoil heap beside it, shovels |
+| 2. Dug | Full depth, spoil shaped into the berms |
+| 3. Revetted | Planks, sheet or sandbags lining the walls; duckboards |
+| 4. Complete | Sandbag lip, wire, camouflage |
+
+Sandbag walls rise course by course; wire goes in picket by picket; pillboxes go shuttering → poured concrete → earth banked up.
 
 Within a stage, parts appear in order from the ground up. The part being built is cut by a horizontal plane at its progress height, so the walls look half built. This uses the existing slice code: the cut closes the part, so it is never hollow.
 
@@ -100,6 +122,7 @@ Reuse `generators/ruin` and add RTS-specific touches:
 | Destroyed | Ruin | A burnt shell on the pad, wreck clutter, embers |
 | Rubble | Rubble | A rubble mound; the pad stays, so the footprint still reads |
 
+- **Field works** damage their own way: sandbags burst and slump, trench walls cave in, revetments splinter, wire is cut into gaps, dragon's teeth chip and crack, a pillbox's slit is blown open, and shell craters appear around them.
 - The pad and the ground tile never collapse, so a destroyed building still marks its cells.
 - **Effect points** (fire, smoke, sparks) are exported as named empty nodes and listed in the JSON. The game spawns its own effects there, and nothing animated has to be baked into the sprite.
 - Team trim stays visible on damaged states and burns off on Destroyed (decision 6).
@@ -140,7 +163,10 @@ Rendering to sprites is the job of the Sprite Sheet Render plan. It gains a batc
 6. **Damage states:** are the five in §6 right? Does team trim burn off when Destroyed?
 7. **Ground tile:** should exported states include the ground tile, or just the pad?
 8. **Detail level:** low-poly flat-shaded like the first two reference images, or detailed like the others? This decides how much roof clutter, pipes and panel lines each building gets.
-9. **Order:** core buildings first (wave 1), or defences and walls first?
+9. **Order:** core buildings first (wave 1), or field fortifications first?
+10. **Barbed wire at sprite size:** real thin wire geometry, or a simpler look (flat strips with an alpha texture) that reads better as a small sprite?
+11. **Trenches on Terrain:** should trenches and foxholes also cut into a Demiurge Terrain when dropped on it, or only into their own ground patch for now?
+12. **Era:** should the field works look Second-World-War (timber, wattle, concrete), modern (HESCO-style barriers, razor wire), or both as a style choice?
 
 ## 10. Build order and size
 
@@ -149,15 +175,17 @@ Rendering to sprites is the job of the Sprite Sheet Render plan. It gains a batc
 | R1 | RTS Base category, footprint and pad, ground tile, build-stage tags, Build Progress spinner with the slice cut, the RTS damage mapping, effect points | 1 day |
 | R2 | Wave 1: eight core buildings with their working parts | 1.5–2 days |
 | R3 | Export RTS States (multi-node export, JSON) and help pages | 0.5 day |
-| R4 | Wave 2: six advanced buildings | 1–1.5 days |
-| R5 | Wave 3: walls, gate, turrets, bunker, towers | 1 day |
+| R4 | Wave 2: five advanced buildings | 1 day |
+| R5 | Wave 3: field fortifications (sandbags, pillboxes, bunker, foxholes, trenches along splines, barbed wire, tank barriers, pits, checkpoint, walls, towers, gun emplacements), with their dig-in build stages and damage | 2–2.5 days |
 | R6 | Wave 4: props, faction style presets | 0.5–1 day |
 
-That is about 5–7 days in total. The first buildable, destroyable, exportable building is ready after R1 + R3 plus one building from R2, about 2 days in.
+That is about 6–8 days in total. The first buildable, destroyable, exportable building is ready after R1 + R3 plus one building from R2, about 2 days in.
 
 **Tests (headless, as for every generator):**
 - every RTS prefab at every build step and damage state is a valid mesh with UVs and material IDs;
 - polygon count rises with build progress;
 - the pad stays at every damage state;
+- trenches follow their spline, stay below ground with closed walls, and zig-zag bays alternate;
+- sandbag courses stagger and wire coils stay inside their footprint;
 - moving parts have joints with pivots inside the footprint;
 - the export writes the listed files and a JSON that matches them.
