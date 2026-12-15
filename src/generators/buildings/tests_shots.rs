@@ -19,14 +19,22 @@ fn prefab_check_renders() {
     let cat = std::env::var("PREFAB_CAT").unwrap_or_default();
     let shots = Category::ALL.into_iter().filter(|c| format!("{c:?}") == cat).flat_map(|c| c.kinds());
     // Every named design of a kind gets its own shot.
-    for (k, design) in shots.flat_map(|k| (1..=k.designs().len().max(1) as u32).map(move |d| (k, d))) {
+    // RTS Base prefabs get one shot per build step and damage state instead.
+    let rts_states = [(0.1, 0), (0.3, 0), (0.5, 0), (0.7, 0), (0.9, 0), (1.0, 0), (1.0, 1), (1.0, 2), (1.0, 3), (1.0, 4)];
+    let n_of = |k: BuildingKind| if k.category() == Category::Rts { rts_states.len() as u32 } else { k.designs().len().max(1) as u32 };
+    for (k, design) in shots.flat_map(|k| (1..=n_of(k)).map(move |d| (k, d))) {
         let mut ed = Editor::default();
         ed.create_world(WorldKind::Building(k), Vec3::ZERO);
         let Some(id) = ed.current() else { continue };
-        if !k.designs().is_empty() {
+        if !k.designs().is_empty() || k.category() == Category::Rts {
             let o = &mut ed.scene.objects[id];
             if let crate::scene::BaseObject::World(crate::generators::WorldGen::Building(p)) = &mut o.base {
-                p.floors = design;
+                if k.category() == Category::Rts {
+                    let (t, d) = rts_states[design as usize - 1];
+                    (p.rts.progress, p.rts.damage) = (t, rts::RtsDamage::ALL[d]);
+                } else {
+                    p.floors = design;
+                }
             }
             o.evaluate();
         }

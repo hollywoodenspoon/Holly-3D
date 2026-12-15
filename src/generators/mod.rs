@@ -233,7 +233,7 @@ impl WorldGen {
             Self::Ocean(_) => MultiPreset::OceanWater,
             Self::Planet(_) => MultiPreset::PlanetStudio,
             Self::Settlement(_) => MultiPreset::Settlement,
-            Self::Building(p) => p.style.pack(),
+            Self::Building(p) => p.pack(),
             Self::Smoke(_) | Self::Trail(_) | Self::Pyro(_) | Self::Vdb(_) | Self::SmokeSim(_) => MultiPreset::SmokeFire,
             Self::Cloud(_) | Self::CloudField(_) => MultiPreset::Clouds,
         }

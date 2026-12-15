@@ -56,7 +56,12 @@ fn pack_presets_and_save_round_trip() {
         let ms = m.multi.as_ref().unwrap();
         let n = ms.subs.len() as u16;
         assert!(n >= 2, "{}", p.label());
-        assert_eq!(ms.subs.iter().map(|s| s.id).collect::<Vec<_>>(), (1..=n).collect::<Vec<u16>>(), "{}", p.label());
+        let want: Vec<u16> = if matches!(p, MultiPreset::RtsOlive | MultiPreset::RtsDesert | MultiPreset::RtsUrban) {
+            (1..n).chain([crate::materials::rts_pack::TEAM_ID]).collect()
+        } else {
+            (1..=n).collect()
+        };
+        assert_eq!(ms.subs.iter().map(|s| s.id).collect::<Vec<_>>(), want, "{}", p.label());
         assert_eq!(m.name, "05 - Slot");
         let names: Vec<&str> = ms.subs.iter().map(|s| s.name.as_str()).collect();
         assert!(names.iter().all(|n| !n.is_empty()));

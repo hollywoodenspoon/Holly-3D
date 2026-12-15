@@ -96,6 +96,8 @@ pub enum BuildingKind {
     RoomShell, OpenPlanRoom, BathroomShell, Hallway,
     // Vehicles: road cars (8, three designs each)
     Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
+    // RTS Base (raised pad, build stages, faction packs; `rts`)
+    Barracks,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,10 +119,11 @@ pub enum Category {
     Appliances,
     Rooms,
     Vehicles,
+    Rts,
 }
 
 impl Category {
-    pub const ALL: [Category; 17] = [Self::Residential, Self::Commercial, Self::Industrial, Self::Services, Self::Parks, Self::Garden, Self::Rural, Self::Furniture, Self::KitchenBath, Self::Decor, Self::Appliances, Self::Rooms, Self::Vehicles, Self::Modern, Self::Medieval, Self::Infrastructure, Self::Props];
+    pub const ALL: [Category; 18] = [Self::Rts, Self::Residential, Self::Commercial, Self::Industrial, Self::Services, Self::Parks, Self::Garden, Self::Rural, Self::Furniture, Self::KitchenBath, Self::Decor, Self::Appliances, Self::Rooms, Self::Vehicles, Self::Modern, Self::Medieval, Self::Infrastructure, Self::Props];
     pub fn label(self) -> &'static str {
         match self {
             Self::Modern => "Modern Buildings",
@@ -140,6 +143,7 @@ impl Category {
             Self::Appliances => "Appliances & Electronics",
             Self::Rooms => "Room Shells",
             Self::Vehicles => "Vehicles",
+            Self::Rts => "RTS Base",
         }
     }
     pub fn kinds(self) -> impl Iterator<Item = BuildingKind> {
@@ -148,7 +152,7 @@ impl Category {
 }
 
 impl BuildingKind {
-    pub const ALL: [BuildingKind; 199] = {
+    pub const ALL: [BuildingKind; 200] = {
         use BuildingKind::*;
         [
             GlassSkyscraper,
@@ -215,6 +219,7 @@ impl BuildingKind {
             Fridge, Cooker, Microwave, Dishwasher, WashingMachine, KettleToaster, CoffeeMachine, Television, PcSetup, Laptop, Speakers, AirConditioner, Radiator, Fan, VendingMachine, ArcadeCabinet,
             RoomShell, OpenPlanRoom, BathroomShell, Hallway,
             Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
+            Barracks,
         ]
     };
 
@@ -237,7 +242,8 @@ impl BuildingKind {
             165..=170 => Category::Decor,
             171..=186 => Category::Appliances,
             187..=190 => Category::Rooms,
-            _ => Category::Vehicles,
+            191..=198 => Category::Vehicles,
+            _ => Category::Rts,
         }
     }
 
@@ -250,6 +256,6 @@ impl BuildingKind {
     /// Whether Floors means anything for this type.
     pub fn has_floors(self) -> bool {
         use BuildingKind::*;
-        (!matches!(self.category(), Category::Props | Category::Industrial | Category::Parks | Category::Garden | Category::Rural | Category::Furniture | Category::KitchenBath | Category::Decor | Category::Appliances | Category::Rooms | Category::Vehicles) || matches!(self, SandbagWall)) && !matches!(self, LogCabin | AFrame | BeachHut | Cafe | Diner | Restaurant | Pharmacy | Supermarket | Bank | Cinema | CarDealer | DriveThru | Clinic | PostOffice | Temple | Cemetery | BusStop | BusDepot | MetroEntrance | TramStop | AirportTerminal)
+        (!matches!(self.category(), Category::Props | Category::Industrial | Category::Parks | Category::Garden | Category::Rural | Category::Furniture | Category::KitchenBath | Category::Decor | Category::Appliances | Category::Rooms | Category::Vehicles | Category::Rts) || matches!(self, SandbagWall)) && !matches!(self, LogCabin | AFrame | BeachHut | Cafe | Diner | Restaurant | Pharmacy | Supermarket | Bank | Cinema | CarDealer | DriveThru | Clinic | PostOffice | Temple | Cemetery | BusStop | BusDepot | MetroEntrance | TramStop | AirportTerminal)
     }
 }

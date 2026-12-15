@@ -205,6 +205,7 @@ impl BuildingKind {
             SportsCar => "Sports Car",
             Taxi => "Taxi",
             PoliceCar => "Police Car",
+            Barracks => "Barracks",
         }
     }
 }

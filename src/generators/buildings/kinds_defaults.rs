@@ -206,6 +206,7 @@ impl BuildingKind {
             SportsCar => (1.95, 4.5, 1),
             Taxi => (1.82, 4.75, 1),
             PoliceCar => (1.9, 4.9, 1),
+            Barracks => (14.0, 10.0, 1),
         }
     }
 }

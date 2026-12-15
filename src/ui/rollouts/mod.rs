@@ -16,6 +16,7 @@ pub mod mech;
 pub mod modifiers;
 pub mod planet;
 pub mod ruin;
+pub mod rts;
 pub mod smoke;
 pub mod smoke_sim;
 pub mod selection;

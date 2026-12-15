@@ -157,8 +157,8 @@ pub fn base(ui: &mut egui::Ui, ed: &mut Editor) {
     if t.changed {
         ed.set_world(id, w);
     }
-    if let Some(s) = style {
-        ed.assign_pack(s.pack());
+    if let Some(pack) = style {
+        ed.assign_pack(pack);
     }
     if let Some(g) = ruin.glow {
         ed.set_ember_glow(id, g);

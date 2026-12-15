@@ -133,3 +133,24 @@ pub const MECH_STATES: Page = Page {
         ShowMe("Save a Pose State", Show::Act(Action::SavePoseState)),
     ],
 };
+
+pub const RTS_BASE: Page = Page {
+    id: "rts-base",
+    title: "20. RTS Base Prefabs",
+    blocks: &[
+        P("Buildings for a real-time strategy base: each one stands on a raised pad and a diorama ground tile, builds up in steps behind scaffolding, and wrecks through five damage states."),
+        H("Place one"),
+        Steps(&[
+            "Open the Prefab Library (🏠 Prefabs) or the Create tab's Buildings & Props, pick RTS Base, then a building (the Barracks for now).",
+            "The prefab gets the faction's material pack. Team-colour areas use Material ID 64, which a game recolours per player.",
+        ]),
+        H("The RTS Base rollout (Modify tab)"),
+        Steps(&[
+            "Faction: Olive Drab, Desert Tan or Urban Grey.",
+            "Build Progress: 0 to 100 %, or click a Step from 0 (marked out) to 5 (complete). The part being built is cut at a rising level and capped, so walls look half built. Scaffolding, stakes and crates go when the building is complete, and the team trim goes on.",
+            "Damage State: Intact, Damaged, Heavily Damaged, Destroyed or Rubble. The pad and tile never wreck. Team trim burns off from Destroyed on.",
+            "Ground Tile: Grass, Dirt, Sand, Concrete, Snow or None. Pad and Bevelled Edge switch the slab and its bevel.",
+        ]),
+        ShowMe("Open the Prefab Library", Show::Act(Action::BuildingsBrowser)),
+    ],
+};

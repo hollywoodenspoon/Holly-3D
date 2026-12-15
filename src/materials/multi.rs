@@ -34,6 +34,13 @@ fn sub(id: u16, mat: Material) -> SubMaterial {
     SubMaterial { id, name: mat.name.clone(), enabled: true, mat }
 }
 
+impl SubMaterial {
+    /// An enabled sub-material named after its material.
+    pub fn of(id: u16, mat: Material) -> Self {
+        sub(id, mat)
+    }
+}
+
 impl MultiSub {
     /// `n` default sub-materials with IDs 1..=n.
     pub fn new(n: usize) -> Self {
@@ -145,6 +152,10 @@ pub enum MultiPreset {
     Clouds,
     /// Phase 10A Character Pack: skin, eyes, hair, cloth, metal, leather.
     Character,
+    /// RTS Base faction packs (Settlement IDs, RTS IDs 30-40, team ID 64).
+    RtsOlive,
+    RtsDesert,
+    RtsUrban,
 }
 
 fn pbr(name: &str, rgb: [f32; 3], metallic: f32, roughness: f32) -> Material {
@@ -163,7 +174,7 @@ fn glass(name: &str, tint: [f32; 3], attenuation: [f32; 3], roughness: f32) -> M
 }
 
 impl MultiPreset {
-    pub const ALL: [MultiPreset; 10] = [
+    pub const ALL: [MultiPreset; 13] = [
         Self::MedievalCastle,
         Self::ModernCity,
         Self::AlpineTerrain,
@@ -174,6 +185,9 @@ impl MultiPreset {
         Self::SmokeFire,
         Self::Clouds,
         Self::Character,
+        Self::RtsOlive,
+        Self::RtsDesert,
+        Self::RtsUrban,
     ];
 
     pub fn label(self) -> &'static str {
@@ -188,11 +202,20 @@ impl MultiPreset {
             Self::SmokeFire => "Smoke & Fire Pack",
             Self::Clouds => "Clouds Pack",
             Self::Character => "Character Pack",
+            Self::RtsOlive => "RTS Faction Pack: Olive Drab",
+            Self::RtsDesert => "RTS Faction Pack: Desert Tan",
+            Self::RtsUrban => "RTS Faction Pack: Urban Grey",
         }
     }
 
     /// The pack's sub-materials, IDs 1..=N.
     pub fn build(self) -> MultiSub {
+        match self {
+            Self::RtsOlive => return super::rts_pack::build(0),
+            Self::RtsDesert => return super::rts_pack::build(1),
+            Self::RtsUrban => return super::rts_pack::build(2),
+            _ => {}
+        }
         let mats: Vec<Material> = match self {
             Self::MedievalCastle => vec![
                 pbr("Castle Stone", [0.52, 0.5, 0.46], 0.0, 0.85),
@@ -258,6 +281,7 @@ impl MultiPreset {
                 Material { name: "Armor Steel".into(), ..Preset::BrushedSteel.material() },
                 pbr("Leather", [0.36, 0.22, 0.12], 0.0, 0.7),
             ],
+            Self::RtsOlive | Self::RtsDesert | Self::RtsUrban => unreachable!("built above"),
         };
         // Generated buildings and terrain have no UV layout: their packs
         // use World / Triplanar mapping, so patterns and photos tile.
