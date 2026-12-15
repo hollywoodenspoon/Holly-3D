@@ -206,6 +206,12 @@ impl BuildingKind {
             Taxi => "Taxi",
             PoliceCar => "Police Car",
             Barracks => "Barracks",
+            CommandCentre => "Command Centre",
+            BasePowerPlant => "Base Power Plant",
+            VehicleFactory => "Vehicle Factory",
+            OreRefinery => "Ore Refinery",
+            StorageSilo => "Storage Silo",
+            RadarCentre => "Radar / Comms Centre",
         }
     }
 }

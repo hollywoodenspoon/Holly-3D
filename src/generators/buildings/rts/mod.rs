@@ -6,10 +6,16 @@
 
 mod barracks;
 mod clip;
+mod command;
 mod effects;
+mod factory;
 mod pad;
 mod parts;
+mod power;
+mod radar;
+mod refinery;
 mod scaffold;
+mod silo;
 mod site;
 #[cfg(test)]
 mod tests;
@@ -155,11 +161,13 @@ pub struct RtsParams {
     pub pad: bool,
     /// `[✓] Bevelled Pad Edge`.
     pub bevel: bool,
+    /// Storage Silo fill level 0..=1 (the sight gauge and open hatch show it).
+    pub fill: f32,
 }
 
 impl Default for RtsParams {
     fn default() -> Self {
-        Self { faction: Faction::Olive, progress: 1.0, damage: RtsDamage::Intact, ground: GroundTile::Grass, pad: true, bevel: true }
+        Self { faction: Faction::Olive, progress: 1.0, damage: RtsDamage::Intact, ground: GroundTile::Grass, pad: true, bevel: true, fill: 0.6 }
     }
 }
 
@@ -193,9 +201,14 @@ fn body(p: &BuildingParams) -> (EditablePoly, bevy::math::Vec2) {
     let hx = p.width.max(2.0) * 0.5;
     let hy = p.length.max(2.0) * 0.5;
     let mut s = site::Site::new(p, hx, hy);
-    // R2 adds the other core buildings here.
+    use BuildingKind as K;
     match p.kind {
-        BuildingKind::Barracks => barracks::build(&mut s),
+        K::CommandCentre => command::build(&mut s),
+        K::BasePowerPlant => power::build(&mut s),
+        K::VehicleFactory => factory::build(&mut s),
+        K::OreRefinery => refinery::build(&mut s),
+        K::StorageSilo => silo::build(&mut s),
+        K::RadarCentre => radar::build(&mut s),
         _ => barracks::build(&mut s),
     }
     scaffold::build(&mut s);

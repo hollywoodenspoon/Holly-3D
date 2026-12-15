@@ -49,7 +49,7 @@ pub fn params(ui: &mut egui::Ui, t: &mut Track, p: &mut BuildingParams) -> (Opti
         .on_hover_text("Lit windows, lamps, lanterns, neon signs and forge fires glow; off = dark glass");
     if p.kind.category() == Category::Rts {
         ui.separator();
-        let pack = super::rts::rts(ui, t, &mut p.rts, &mut p.ruin);
+        let pack = super::rts::rts(ui, t, &mut p.rts, &mut p.ruin, p.kind == BuildingKind::StorageSilo);
         return (switched.or(pack), super::ruin::Out::default());
     }
     ui.horizontal(|ui| {

@@ -14,7 +14,7 @@ use bevy_egui::egui::{self, RichText};
 const STEPS: u32 = 5;
 
 /// The rollout body. Returns the faction pack when the faction changed.
-pub fn rts(ui: &mut egui::Ui, t: &mut Track, p: &mut RtsParams, ruin: &mut RuinParams) -> Option<MultiPreset> {
+pub fn rts(ui: &mut egui::Ui, t: &mut Track, p: &mut RtsParams, ruin: &mut RuinParams, silo: bool) -> Option<MultiPreset> {
     let mut pack = None;
     ui.label(RichText::new("Faction").strong());
     ui.horizontal_wrapped(|ui| {
@@ -48,6 +48,11 @@ pub fn rts(ui: &mut egui::Ui, t: &mut Track, p: &mut RtsParams, ruin: &mut RuinP
             }
         }
     });
+    if silo {
+        let mut fill = p.fill * 100.0;
+        grid(ui, "rts_fill", |ui| row(ui, t, "Fill Level %:", &mut fill, 0.0..=100.0, 60.0, 0.25));
+        p.fill = (fill / 100.0).clamp(0.0, 1.0);
+    }
     ui.label(RichText::new("Damage State").strong());
     egui::ComboBox::from_id_salt("rts_damage").width(content_w() - 30.0).selected_text(p.damage.label()).show_ui(ui, |ui| {
         for d in RtsDamage::ALL {

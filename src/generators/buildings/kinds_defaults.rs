@@ -207,6 +207,12 @@ impl BuildingKind {
             Taxi => (1.82, 4.75, 1),
             PoliceCar => (1.9, 4.9, 1),
             Barracks => (14.0, 10.0, 1),
+            CommandCentre => (20.0, 18.0, 1),
+            BasePowerPlant => (14.0, 14.0, 1),
+            VehicleFactory => (22.0, 16.0, 1),
+            OreRefinery => (20.0, 16.0, 1),
+            StorageSilo => (10.0, 8.0, 1),
+            RadarCentre => (10.0, 10.0, 1),
         }
     }
 }

@@ -9,10 +9,10 @@ fn mat_ids(m: &EditablePoly) -> HashSet<u16> {
 }
 
 #[test]
-fn all_200_types_build_valid_deterministic_meshes() {
-    assert_eq!(BuildingKind::ALL.len(), 200);
+fn all_206_types_build_valid_deterministic_meshes() {
+    assert_eq!(BuildingKind::ALL.len(), 206);
     let counts: Vec<usize> = Category::ALL.iter().map(|c| c.kinds().count()).collect();
-    assert_eq!(counts, vec![1, 13, 17, 14, 17, 10, 16, 8, 19, 7, 6, 16, 4, 8, 14, 12, 5, 13]);
+    assert_eq!(counts, vec![7, 13, 17, 14, 17, 10, 16, 8, 19, 7, 6, 16, 4, 8, 14, 12, 5, 13]);
     for k in BuildingKind::ALL {
         let p = BuildingParams::of(k);
         let m = p.build();

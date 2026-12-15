@@ -97,7 +97,7 @@ pub enum BuildingKind {
     // Vehicles: road cars (8, three designs each)
     Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
     // RTS Base (raised pad, build stages, faction packs; `rts`)
-    Barracks,
+    Barracks, CommandCentre, BasePowerPlant, VehicleFactory, OreRefinery, StorageSilo, RadarCentre,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -152,7 +152,7 @@ impl Category {
 }
 
 impl BuildingKind {
-    pub const ALL: [BuildingKind; 200] = {
+    pub const ALL: [BuildingKind; 206] = {
         use BuildingKind::*;
         [
             GlassSkyscraper,
@@ -219,7 +219,7 @@ impl BuildingKind {
             Fridge, Cooker, Microwave, Dishwasher, WashingMachine, KettleToaster, CoffeeMachine, Television, PcSetup, Laptop, Speakers, AirConditioner, Radiator, Fan, VendingMachine, ArcadeCabinet,
             RoomShell, OpenPlanRoom, BathroomShell, Hallway,
             Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
-            Barracks,
+            Barracks, CommandCentre, BasePowerPlant, VehicleFactory, OreRefinery, StorageSilo, RadarCentre,
         ]
     };
 
