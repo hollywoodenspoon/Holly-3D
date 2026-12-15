@@ -2343,3 +2343,15 @@ No new GPU features yet; this makes the next parity steps safe and visible.
 - **UI:** an *RTS Base* rollout (`src/ui/rollouts/rts.rs`) with Faction, Build Progress % with Step buttons, Damage State, the wreck seed and embers, Ground Tile, Pad and Bevelled Edge. Help page "20. RTS Base Prefabs".
 - **Tests:** `every_build_step_and_damage_state_is_valid`, `building_up_adds_parts_and_cuts_the_rising_stage`, `scaffold_and_site_parts_are_temporary_and_trim_comes_last`, `pad_and_tile_survive_damage_and_trim_burns_off`, `effect_points_grow_with_damage`, `factions_pick_their_pack_with_a_team_colour`, `clip_keeps_a_closed_box_closed`; also `all_200_types_build_valid_deterministic_meshes` and the pack round-trip.
 - **Next:** R2, the other core buildings, built from the Barracks template. R3, Export RTS States (a .glb per build step and damage state, tile and pad-only versions, effect points as empty nodes plus JSON).
+
+## 84. RTS Base Prefabs: R2, the other six core buildings
+- All seven wave-1 buildings are now in the RTS Base category, each built through the same five stages, damage states, pad and tile as the Barracks (`src/generators/buildings/rts/`).
+- **Command Centre** (`command.rs`): a stepped two-storey HQ with a roof helipad, a lattice mast, a roof dish and team bands.
+- **Base Power Plant** (`power.rs`): a turbine hall with a roof monitor, a hazard-banded exhaust stack fed by pipes (its top is the smoke point), a transformer yard with a gantry, in a fenced compound.
+- **Vehicle Factory** (`factory.rs`): a barrel-roofed hangar with a roller door, a gantry crane inside and an office annex.
+- **Ore Refinery** (`refinery.rs`): a processing hall, three domed tanks with ladders and a catwalk, an inclined conveyor from a feed hopper, a canopied truck bay with a receiving pit, and a slewing crane built around its own pivot (for R3 joints).
+- **Storage Silo** (`silo.rs`): twin silos with a top gantry, a caged ladder, hatches and a control hut; a sight gauge shows the new **Fill Level %** (RTS rollout, Storage Silo only).
+- **Radar / Comms Centre** (`radar.rs`): an operations hut, a 15 m lattice mast with a beacon, and a dish on a slewing pedestal (its own part, it turns), in a fenced compound. The mast goes up in the Roof stage so the scaffold stays the hut's height.
+- Shared parts in `rts/parts.rs`: `shell`, `facade`, `lattice`, `dish`, `fence`, `ladder`, `band`.
+- **Tests:** `rts/tests_r2a.rs` and `tests_r2b.rs` check each building's signature materials, lights on/off, fewer parts at 50 %, staying inside the footprint, and the silo gauge rising with Fill Level; `all_206_types_build_valid_deterministic_meshes` covers every kind.
+- **Next:** R3, Export RTS States.

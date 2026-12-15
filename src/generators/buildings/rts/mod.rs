@@ -21,6 +21,8 @@ mod site;
 mod tests;
 #[cfg(test)]
 mod tests_r2a;
+#[cfg(test)]
+mod tests_r2b;
 
 pub use effects::{EffectKind, EffectPoint};
 pub use site::Stage;

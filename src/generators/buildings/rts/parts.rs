@@ -196,3 +196,26 @@ pub fn fence(k: &mut Kit, a: Vec2, b: Vec2, h: f32) {
         k.beam(a.extend(z), b.extend(z), 0.04, 0.04);
     }
 }
+
+/// A vertical steel ladder at `at` from `z0` to `z1`; the rungs run along X
+/// (`along_x`) or Y, `w` wide (world coordinates).
+pub fn ladder(k: &mut Kit, at: Vec2, z0: f32, z1: f32, w: f32, along_x: bool) {
+    let d = if along_x { Vec2::X } else { Vec2::Y };
+    k.mat(ids::SCAFFOLD);
+    for sgn in [-0.5f32, 0.5] {
+        let p = at + d * (sgn * w);
+        k.block((p - Vec2::splat(0.025)).extend(z0), (p + Vec2::splat(0.025)).extend(z1));
+    }
+    let mut z = z0 + 0.4;
+    while z < z1 {
+        let (a, b) = (at - d * (w * 0.5), at + d * (w * 0.5));
+        k.block((a - Vec2::splat(0.02)).extend(z), (b + Vec2::splat(0.02)).extend(z + 0.03));
+        z += 0.4;
+    }
+}
+
+/// A round band (ring) of material `id` round a vertical cylinder of radius
+/// `r` centred at `c` (world), from `z0` to `z1`.
+pub fn band(k: &mut Kit, c: Vec2, r: f32, z0: f32, z1: f32, id: u16) {
+    k.mat(id).frustum(c.extend(z0), r + 0.04, r + 0.04, z1 - z0, 16, false);
+}
