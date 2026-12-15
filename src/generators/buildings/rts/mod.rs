@@ -19,6 +19,8 @@ mod silo;
 mod site;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_r2a;
 
 pub use effects::{EffectKind, EffectPoint};
 pub use site::Stage;
