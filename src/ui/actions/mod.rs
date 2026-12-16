@@ -63,6 +63,7 @@ pub enum Action {
     ContactSets,
     SavePoseState,
     ExportPoseStates,
+    ExportRtsStates,
     SetTurret,
     SetMainGun,
     MarkTeamColour,
@@ -138,7 +139,7 @@ impl Action {
         ];
         v.extend(SUBS.map(Sub));
         v.extend([
-            SelectRing, SelectLoop, RemoveSubObjects, Array, Mirror, Align, Isolate, JointTool, ContactSets, SavePoseState, ExportPoseStates, SetTurret, SetMainGun, MarkTeamColour, Paint, BuildingsBrowser, CharacterStudio, FaceCloner, ConvertToPoly,
+            SelectRing, SelectLoop, RemoveSubObjects, Array, Mirror, Align, Isolate, JointTool, ContactSets, SavePoseState, ExportPoseStates, ExportRtsStates, SetTurret, SetMainGun, MarkTeamColour, Paint, BuildingsBrowser, CharacterStudio, FaceCloner, ConvertToPoly,
             ConvertToSpline, Measure, HideSelected, HideUnselected, UnhideAll, FreezeSelected, UnfreezeAll, SeeThrough, ShadowCatcher, ToggleGrid, OrientationCube, ShowGizmo, GizmoSmaller, GizmoBigger,
             Wireframe, EdgedFaces, PreviewVolumes, ZoomExtents, ZoomExtentsAll, Maximize, SceneExplorer, CameraView, CameraFromView, Orthographic, Ribbon,
         ]);
@@ -194,6 +195,7 @@ impl Action {
             JointTool => "Joint Tool",
             SavePoseState => "Save Pose State",
             ExportPoseStates => "Export States (.glb)...",
+            ExportRtsStates => "Export RTS States (.glb)...",
             SetTurret => "Set as Turret",
             SetMainGun => "Set as Main Gun",
             MarkTeamColour => "Mark as Team Colour",

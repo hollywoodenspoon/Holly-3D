@@ -3,7 +3,7 @@
 
 use super::spline::grid;
 use super::worlds::{row, seed_row};
-use crate::generators::buildings::rts::{Faction, GroundTile, RtsDamage, RtsParams};
+use crate::generators::buildings::rts::{BUILD_STEPS, Faction, GroundTile, RtsDamage, RtsParams};
 use crate::generators::ruin::RuinParams;
 use crate::materials::MultiPreset;
 use crate::ui::properties::content_w;
@@ -11,7 +11,7 @@ use crate::ui::widgets::{Track, dim};
 use bevy_egui::egui::{self, RichText};
 
 /// Build Steps the shortcut row offers (decision 5).
-const STEPS: u32 = 5;
+const STEPS: u32 = BUILD_STEPS;
 
 /// The rollout body. Returns the faction pack when the faction changed.
 pub fn rts(ui: &mut egui::Ui, t: &mut Track, p: &mut RtsParams, ruin: &mut RuinParams, silo: bool) -> Option<MultiPreset> {

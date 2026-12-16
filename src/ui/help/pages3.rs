@@ -151,6 +151,13 @@ pub const RTS_BASE: Page = Page {
             "Damage State: Intact, Damaged, Heavily Damaged, Destroyed or Rubble. The pad and tile never wreck. Team trim burns off from Destroyed on.",
             "Ground Tile: Grass, Dirt, Sand, Concrete, Snow or None. Pad and Bevelled Edge switch the slab and its bevel.",
         ]),
+        H("Export for a game"),
+        Steps(&[
+            "Select one RTS building, then Tools, Export RTS States (.glb)..., and pick a file name.",
+            "It writes a .glb for every Build Step (0–5) and every damage state, each twice: _tile with the ground tile and _pad with the pad only.",
+            "Each wrecked state has empty fx_fire_0, fx_smoke_0, fx_sparks_0… nodes where the game spawns its own fire, smoke and sparks.",
+            "A .json note lists the states and files, the footprint in metres and 1 m cells, the effect points, and the shared teamcolor material. Axes: metres, +Y up, +Z forward.",
+        ]),
         ShowMe("Open the Prefab Library", Show::Act(Action::BuildingsBrowser)),
     ],
 };

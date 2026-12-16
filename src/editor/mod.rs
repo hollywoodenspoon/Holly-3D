@@ -28,6 +28,7 @@ pub mod modsub;
 pub mod normals;
 pub mod paint;
 pub mod paint_layers;
+pub mod rts_export;
 pub mod place;
 #[cfg(test)]
 mod paint_tests;

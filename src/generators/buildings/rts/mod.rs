@@ -25,7 +25,11 @@ mod tests_r2a;
 mod tests_r2b;
 
 pub use effects::{EffectKind, EffectPoint};
+pub use pad::{PAD_MARGIN, TILE_MARGIN};
 pub use site::Stage;
+
+/// Build Steps the rollout offers and Export RTS States writes (plus step 0).
+pub const BUILD_STEPS: u32 = 5;
 
 use super::{BuildingKind, BuildingParams};
 use crate::generators::kit::{self, Kit};

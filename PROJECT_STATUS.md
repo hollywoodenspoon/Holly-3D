@@ -2355,3 +2355,14 @@ No new GPU features yet; this makes the next parity steps safe and visible.
 - Shared parts in `rts/parts.rs`: `shell`, `facade`, `lattice`, `dish`, `fence`, `ladder`, `band`.
 - **Tests:** `rts/tests_r2a.rs` and `tests_r2b.rs` check each building's signature materials, lights on/off, fewer parts at 50 %, staying inside the footprint, and the silo gauge rising with Fill Level; `all_206_types_build_valid_deterministic_meshes` covers every kind.
 - **Next:** R3, Export RTS States.
+
+## 85. RTS Base Prefabs: R3, Export RTS States
+- **Tools → Export RTS States (.glb)...** (action `ExportRtsStates`, enabled when one RTS Base building is selected; `src/editor/rts_export.rs`, `src/io/rts_export.rs`).
+- Writes `<name>_build_0..5` and `<name>_intact / damaged / heavily_damaged / destroyed / rubble`, each as `_tile.glb` (with the ground tile; Grass if the prefab has None) and `_pad.glb` (pad only). The body is one `body` node; team-colour faces share the `teamcolor` material, other materials keep their plain names.
+- Wrecked states carry empty `fx_fire_N`, `fx_smoke_N`, `fx_sparks_N` nodes at the effect points.
+- `<name>.json`: kind, faction, units and axes (metres, +Y up, +Z forward), footprint in metres plus 1 m cells, pad and tile margins, team material, build steps, and every state with its files, progress, damage and effect points. `moving_nodes` is empty until the jointed moving parts (dish, doors, crane) and per-pose exports land.
+- `BUILD_STEPS` (5) now lives in `rts/mod.rs`, shared by the rollout and the export; `PAD_MARGIN` / `TILE_MARGIN` are re-exported.
+- **Tests** (`src/io/tests_rts.rs`): every state with tile and pad is written and listed, build vs damage kinds, glbs parse with a `body` mesh and `teamcolor`, the Destroyed state has fx nodes matching the JSON, the pad version has no ground tile, non-RTS kinds are refused, and the editor exports the selected building.
+- Help page "20. RTS Base Prefabs" gains an *Export for a game* section.
+- The export code was drafted by DeepSeek V4 Pro from a written spec, then reviewed, fixed and tested here.
+- **Next:** R4, wave 2 advanced buildings; jointed moving parts and per-pose exports.

@@ -189,7 +189,7 @@ Rendering to sprites is the job of the Sprite Sheet Render plan. It gains a batc
 |---|---|---|
 | R1 ✅ (status §83) | RTS Base category, the three faction looks with team-colour areas, footprint and pad, ground tile, build-stage tags, Build Progress spinner with the slice cut, the RTS damage mapping, effect points | 1 day |
 | R2 ✅ (status §84) | Wave 1: the seven core buildings with their working parts | 1.5–2 days |
-| R3 | Export RTS States (multi-node export, JSON) and help pages | 0.5 day |
+| R3 ✅ (status §85) | Export RTS States (multi-node export, JSON) and help pages; jointed moving nodes and per-pose files still to come | 0.5 day |
 | R4 | Wave 2: five advanced buildings | 1 day |
 | R5 | Wave 3: field fortifications (sandbags and blast barriers, pillboxes, bunker, foxholes, razor wire, tank barriers, pits, checkpoint, walls, towers, gun emplacements), with their build stages and damage; trenches later | 1.5–2 days |
 | R6 | Wave 4: props | 0.5 day |
