@@ -212,6 +212,11 @@ impl BuildingKind {
             OreRefinery => "Ore Refinery",
             StorageSilo => "Storage Silo",
             RadarCentre => "Radar / Comms Centre",
+            Airfield => "Airfield",
+            Helipad => "Helipad",
+            NavalYard => "Naval Yard",
+            TechLab => "Tech Lab",
+            RepairBay => "Repair Bay",
         }
     }
 }

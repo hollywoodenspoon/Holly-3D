@@ -98,6 +98,7 @@ pub enum BuildingKind {
     Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
     // RTS Base (raised pad, build stages, faction packs; `rts`)
     Barracks, CommandCentre, BasePowerPlant, VehicleFactory, OreRefinery, StorageSilo, RadarCentre,
+    Airfield, Helipad, NavalYard, TechLab, RepairBay,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -152,7 +153,7 @@ impl Category {
 }
 
 impl BuildingKind {
-    pub const ALL: [BuildingKind; 206] = {
+    pub const ALL: [BuildingKind; 211] = {
         use BuildingKind::*;
         [
             GlassSkyscraper,
@@ -220,6 +221,7 @@ impl BuildingKind {
             RoomShell, OpenPlanRoom, BathroomShell, Hallway,
             Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
             Barracks, CommandCentre, BasePowerPlant, VehicleFactory, OreRefinery, StorageSilo, RadarCentre,
+            Airfield, Helipad, NavalYard, TechLab, RepairBay,
         ]
     };
 

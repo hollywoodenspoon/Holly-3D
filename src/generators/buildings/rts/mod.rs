@@ -4,19 +4,24 @@
 //! build up in five steps behind scaffolding and wreck through the five RTS
 //! damage states. Effect points mark where a game spawns fire and smoke.
 
+mod airfield;
 mod barracks;
 mod clip;
 mod command;
 mod effects;
 mod factory;
+mod helipad;
+mod naval;
 mod pad;
 mod parts;
 mod power;
 mod radar;
 mod refinery;
+mod repair;
 mod scaffold;
 mod silo;
 mod site;
+mod techlab;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -217,6 +222,11 @@ fn body(p: &BuildingParams) -> (EditablePoly, bevy::math::Vec2) {
         K::OreRefinery => refinery::build(&mut s),
         K::StorageSilo => silo::build(&mut s),
         K::RadarCentre => radar::build(&mut s),
+        K::Airfield => airfield::build(&mut s),
+        K::Helipad => helipad::build(&mut s),
+        K::NavalYard => naval::build(&mut s),
+        K::TechLab => techlab::build(&mut s),
+        K::RepairBay => repair::build(&mut s),
         _ => barracks::build(&mut s),
     }
     scaffold::build(&mut s);

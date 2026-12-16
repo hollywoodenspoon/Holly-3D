@@ -213,6 +213,11 @@ impl BuildingKind {
             OreRefinery => (20.0, 16.0, 1),
             StorageSilo => (10.0, 8.0, 1),
             RadarCentre => (10.0, 10.0, 1),
+            Airfield => (36.0, 24.0, 1),
+            Helipad => (14.0, 14.0, 1),
+            NavalYard => (28.0, 20.0, 1),
+            TechLab => (16.0, 14.0, 1),
+            RepairBay => (16.0, 16.0, 1),
         }
     }
 }
