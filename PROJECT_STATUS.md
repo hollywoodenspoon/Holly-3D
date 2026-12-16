@@ -2392,3 +2392,13 @@ Tests: `tests_r4a.rs` (Airfield, Tech Lab and Repair Bay signatures, determinism
 - **Rig RTS Moving Parts** (Tools menu, `src/editor/rts_rig.rs`): turns the selected building into an Editable Poly body (grounded) plus one object per part, on a Revolute or Slider joint with its stops, ready for Pose States. One undo step.
 - Tests: `rts/tests_moving.rs` (names, no lost polygons, pivots inside the footprint, merged while building or damaged), `io/tests_rts.rs` (dish node and JSON) and `editor/tests_rts_rig.rs` (objects, joints, turning the dish, door stops, undo).
 
+## 88. RTS Base Prefabs R5: field fortifications
+
+- **Seventeen field works** (Prefab Library, RTS Base): Sandbag Wall (Field), Blast Barriers, Concrete T-Walls, Pillbox, Command Bunker, Foxhole, Razor Wire, Tank Barriers, Machine-Gun Nest, Mortar Pit, Vehicle Revetment, Checkpoint, Base Wall and Gate, Guard Tower, Searchlight Tower, Gun Emplacement and Anti-Aircraft Pit. Each one is in its own module in `rts/field/`, dispatched from `rts/field.rs`.
+- **On the ground:** field works have no pad and no scaffold; the Marked stage is tape and stakes. `Site::hole(min, max, depth)` digs a pit. `rts/ground.rs` cuts the holes into the ground tile, or, with Ground Tile None, into a small earth patch, with earth walls and a dirt floor. Holes open from 20 % and are fully dug by 40 % of Build Progress.
+- **Stages for field works:** Foundation is digging and berms; Frame is revetment, pickets and frames; Walls is the main body; Roof is fittings and weapons; Team is the team-colour trim.
+- **Shared pieces** (`rts/fparts.rs`): sandbags, bag lines and rings, berms and berm rings, wire coils, pickets, barrier cubes, concrete teeth, steel hedgehogs and camouflage nets.
+- **Moving parts:** Machine-Gun Nest `gun`, Checkpoint `boom` (lifts 0 to 85°), Base Wall and Gate `gate` (slides 4.2 m), Searchlight Tower `light`, Gun Emplacement `turret` and Anti-Aircraft Pit `gun`. Like the other parts, they export as their own nodes and can be rigged with Rig RTS Moving Parts.
+- **Damage** uses the standard Ruin states for now; field-specific damage (burst sandbags, craters) comes later, and so do trenches.
+- **Tests:** `rts/tests_r5.rs` (no pad or scaffold, the earth patch, holes cut the tile, holes deepen with progress) and `tests_r5a/b/c.rs` (each field work: valid, deterministic, team colour, fewer faces half-built, inside its footprint, plus its own signature), with the new parts in `tests_moving.rs`.
+

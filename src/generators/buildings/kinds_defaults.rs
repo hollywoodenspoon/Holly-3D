@@ -218,6 +218,23 @@ impl BuildingKind {
             NavalYard => (28.0, 20.0, 1),
             TechLab => (16.0, 14.0, 1),
             RepairBay => (16.0, 16.0, 1),
+            SandbagLine => (6.0, 2.0, 1),
+            BlastBarriers => (8.0, 2.0, 1),
+            TWalls => (8.0, 2.0, 1),
+            Pillbox => (6.0, 6.0, 1),
+            Bunker => (10.0, 8.0, 1),
+            Foxhole => (3.0, 3.0, 1),
+            RazorWire => (8.0, 2.0, 1),
+            TankBarriers => (8.0, 6.0, 1),
+            MgNest => (5.0, 5.0, 1),
+            MortarPit => (5.0, 5.0, 1),
+            VehicleRevetment => (8.0, 10.0, 1),
+            Checkpoint => (10.0, 8.0, 1),
+            BaseGate => (12.0, 3.0, 1),
+            GuardTower => (4.0, 4.0, 1),
+            SearchlightTower => (4.0, 4.0, 1),
+            GunEmplacement => (8.0, 8.0, 1),
+            AaPit => (7.0, 7.0, 1),
         }
     }
 }

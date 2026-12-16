@@ -191,7 +191,7 @@ Rendering to sprites is the job of the Sprite Sheet Render plan. It gains a batc
 | R2 ✅ (status §84) | Wave 1: the seven core buildings with their working parts | 1.5–2 days |
 | R3 ✅ (status §85) | Export RTS States (multi-node export, JSON) and help pages; jointed moving nodes done (status §87); per-pose files still to come | 0.5 day |
 | R4 ✅ | Wave 2: five advanced buildings | 1 day |
-| R5 | Wave 3: field fortifications (sandbags and blast barriers, pillboxes, bunker, foxholes, razor wire, tank barriers, pits, checkpoint, walls, towers, gun emplacements), with their build stages and damage; trenches later | 1.5–2 days |
+| R5 ✅ | Wave 3: field fortifications (sandbags and blast barriers, pillboxes, bunker, foxholes, razor wire, tank barriers, pits, checkpoint, walls, towers, gun emplacements), with their build stages and damage; trenches later | 1.5–2 days |
 | R6 | Wave 4: props | 0.5 day |
 
 That is about 6–7 days in total. The first buildable, destroyable, exportable building is ready after R1 + R3 plus one building from R2, about 2 days in.

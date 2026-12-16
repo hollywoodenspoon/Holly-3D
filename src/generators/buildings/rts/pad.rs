@@ -29,14 +29,7 @@ pub fn build(kit: &mut Kit, p: &BuildingParams) {
     let quay = (p.kind == BuildingKind::NavalYard).then_some(foot.y * QUAY_FRAC);
     if r.ground != GroundTile::None {
         let tile = pad + Vec2::splat(TILE_MARGIN);
-        let top = match r.ground {
-            GroundTile::Grass => ids::GRASS,
-            GroundTile::Dirt => kit::ids::LOT,
-            GroundTile::Sand => ids::SAND,
-            GroundTile::Concrete => ids::CONCRETE,
-            GroundTile::Snow => ids::SNOW,
-            GroundTile::None => unreachable!(),
-        };
+        let top = tile_top(r.ground);
         match quay {
             None => slab(kit, tile, tile - Vec2::splat(0.12), -TILE_DEPTH, 0.0, ids::EARTH, top),
             Some(q) => {
@@ -60,6 +53,18 @@ pub fn build(kit: &mut Kit, p: &BuildingParams) {
             let c = Vec2::new(sx * (pad.x - inset - 0.4), y);
             kit.mat(ids::HAZARD).block((c - Vec2::splat(0.2)).extend(PAD_H), (c + Vec2::splat(0.2)).extend(z));
         }
+    }
+}
+
+/// The tile's top material for a ground choice (not None).
+pub fn tile_top(g: GroundTile) -> u16 {
+    match g {
+        GroundTile::Grass => ids::GRASS,
+        GroundTile::Dirt => kit::ids::LOT,
+        GroundTile::Sand => ids::SAND,
+        GroundTile::Concrete => ids::CONCRETE,
+        GroundTile::Snow => ids::SNOW,
+        GroundTile::None => unreachable!("no tile"),
     }
 }
 

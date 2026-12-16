@@ -72,3 +72,7 @@ fn finished(p: &crate::generators::buildings::BuildingParams) -> crate::generato
     p.rts.damage = RtsDamage::Intact;
     p
 }
+
+#[cfg(test)]
+#[path = "tests_rts_rig.rs"]
+mod tests;

@@ -207,3 +207,7 @@ impl Editor {
         self.status = "Array cancelled".into();
     }
 }
+
+#[cfg(test)]
+#[path = "array_tests.rs"]
+mod tests;

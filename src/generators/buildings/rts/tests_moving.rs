@@ -12,12 +12,18 @@ fn params(kind: BuildingKind, progress: f32, damage: RtsDamage) -> BuildingParam
     p
 }
 
-const EXPECT: [(BuildingKind, &[&str]); 5] = [
+const EXPECT: [(BuildingKind, &[&str]); 11] = [
     (BuildingKind::RadarCentre, &["dish"]),
     (BuildingKind::VehicleFactory, &["door"]),
     (BuildingKind::NavalYard, &["crane_top"]),
     (BuildingKind::RepairBay, &["arm_left", "arm_right"]),
     (BuildingKind::Airfield, &["door_left", "door_right"]),
+    (BuildingKind::MgNest, &["gun"]),
+    (BuildingKind::Checkpoint, &["boom"]),
+    (BuildingKind::BaseGate, &["gate"]),
+    (BuildingKind::SearchlightTower, &["light"]),
+    (BuildingKind::GunEmplacement, &["turret"]),
+    (BuildingKind::AaPit, &["gun"]),
 ];
 
 #[test]

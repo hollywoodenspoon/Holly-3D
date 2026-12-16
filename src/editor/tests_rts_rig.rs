@@ -1,6 +1,6 @@
 //! Rig RTS Moving Parts: objects, joints, posing and undo.
 
-use super::Editor;
+use crate::editor::Editor;
 use crate::generators::WorldKind;
 use crate::generators::buildings::BuildingKind;
 use crate::scene::BaseObject;

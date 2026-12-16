@@ -17,6 +17,12 @@ const BAY: f32 = 2.4;
 pub const CRANE_FROM: f32 = 16.0;
 
 pub fn build(s: &mut Site) {
+    if s.field {
+        // Field works: tape and stakes only, no scaffold or crane.
+        let (hx, hy) = (s.hx, s.hy);
+        marked(s, Vec2::ZERO, hx, hy);
+        return;
+    }
     // The frame's top, not masts or aerials on the roof.
     let top = s.extent(Stage::Frame).map_or(3.0, |(_, hi)| hi);
     let (hx, hy) = (s.hx, s.hy);

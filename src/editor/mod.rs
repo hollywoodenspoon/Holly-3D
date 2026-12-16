@@ -3,8 +3,6 @@
 pub mod actions;
 pub mod align;
 pub mod array;
-#[cfg(test)]
-mod array_tests;
 pub mod assets;
 pub mod blast_zones;
 pub mod boolean;
@@ -30,8 +28,6 @@ pub mod paint;
 pub mod paint_layers;
 pub mod rts_export;
 pub mod rts_rig;
-#[cfg(test)]
-mod tests_rts_rig;
 pub mod place;
 #[cfg(test)]
 mod paint_tests;

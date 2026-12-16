@@ -99,6 +99,8 @@ pub enum BuildingKind {
     // RTS Base (raised pad, build stages, faction packs; `rts`)
     Barracks, CommandCentre, BasePowerPlant, VehicleFactory, OreRefinery, StorageSilo, RadarCentre,
     Airfield, Helipad, NavalYard, TechLab, RepairBay,
+    // RTS Base field works (dug into the ground, no pad; `rts::field`)
+    SandbagLine, BlastBarriers, TWalls, Pillbox, Bunker, Foxhole, RazorWire, TankBarriers, MgNest, MortarPit, VehicleRevetment, Checkpoint, BaseGate, GuardTower, SearchlightTower, GunEmplacement, AaPit,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -153,7 +155,7 @@ impl Category {
 }
 
 impl BuildingKind {
-    pub const ALL: [BuildingKind; 211] = {
+    pub const ALL: [BuildingKind; 228] = {
         use BuildingKind::*;
         [
             GlassSkyscraper,
@@ -222,6 +224,7 @@ impl BuildingKind {
             Sedan, Hatchback, Suv, Pickup, Van, SportsCar, Taxi, PoliceCar,
             Barracks, CommandCentre, BasePowerPlant, VehicleFactory, OreRefinery, StorageSilo, RadarCentre,
             Airfield, Helipad, NavalYard, TechLab, RepairBay,
+            SandbagLine, BlastBarriers, TWalls, Pillbox, Bunker, Foxhole, RazorWire, TankBarriers, MgNest, MortarPit, VehicleRevetment, Checkpoint, BaseGate, GuardTower, SearchlightTower, GunEmplacement, AaPit,
         ]
     };
 

@@ -1,6 +1,6 @@
-use super::array::ArraySettings;
-use super::mirror::{MirrorAxis, MirrorSettings};
-use super::*;
+use crate::editor::array::ArraySettings;
+use crate::editor::mirror::{MirrorAxis, MirrorSettings};
+use crate::editor::*;
 use crate::primitives::{Primitive, PrimitiveKind};
 use crate::scene::BaseObject;
 use bevy::math::Quat;

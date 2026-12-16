@@ -48,6 +48,10 @@ pub(crate) struct Site {
     pub scaffold_box: Option<(Vec2, Vec2)>,
     /// Moving parts (`moving.rs`), part of the Roof stage.
     pub(crate) parts: Vec<super::moving::PartKit>,
+    /// A field work (no pad, no scaffold; dug, revetted, then built).
+    pub field: bool,
+    /// Holes dug into the ground (field works), at full depth.
+    pub holes: Vec<super::ground::Hole>,
 }
 
 impl Site {
@@ -60,7 +64,7 @@ impl Site {
                 k
             })
             .collect();
-        Self { kits, p: p.clone(), r: kit::rng(p.seed, 0x5175 + p.kind as u64), hx, hy, scaffold_box: None, parts: Vec::new() }
+        Self { kits, p: p.clone(), r: kit::rng(p.seed, 0x5175 + p.kind as u64), hx, hy, scaffold_box: None, parts: Vec::new(), field: super::field::is_field(p.kind), holes: Vec::new() }
     }
 
     /// The kit a stage's parts go into.

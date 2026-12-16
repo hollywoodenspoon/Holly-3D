@@ -10,6 +10,9 @@ mod clip;
 mod command;
 mod effects;
 mod factory;
+mod field;
+mod fparts;
+mod ground;
 mod helipad;
 mod moving;
 mod naval;
@@ -37,8 +40,18 @@ mod tests_r4h;
 mod tests_r4n;
 #[cfg(test)]
 mod tests_moving;
+#[cfg(test)]
+mod tests_r5;
+#[cfg(test)]
+mod tests_r5a;
+#[cfg(test)]
+mod tests_r5b;
+#[cfg(test)]
+mod tests_r5c;
 
 pub use effects::{EffectKind, EffectPoint};
+pub use field::is_field;
+pub use ground::Hole;
 pub use pad::{PAD_MARGIN, TILE_MARGIN};
 pub use moving::{Motion, MovingPart};
 pub use site::Stage;
@@ -218,22 +231,26 @@ pub fn build(p: &BuildingParams) -> EditablePoly {
 /// and the parts stay in the mesh.
 pub fn build_split(p: &BuildingParams, split: bool) -> (EditablePoly, Vec<MovingPart>) {
     let split = split && p.rts.damage == RtsDamage::Intact;
-    let (body, _, parts) = body(p, split);
+    let (body, _, parts, holes) = body(p, split);
     let mut kit = Kit::new();
     kit.append(&body);
-    pad::build(&mut kit, p);
+    if field::is_field(p.kind) {
+        ground::build(&mut kit, p, &holes);
+    } else {
+        pad::build(&mut kit, p);
+    }
     (kit.finish(), parts)
 }
 
 /// Effect points for the current damage state (on the wrecked body).
 pub fn effect_points(p: &BuildingParams) -> Vec<EffectPoint> {
-    let (body, foot, _) = body(p, false);
+    let (body, foot, _, _) = body(p, false);
     effects::points(&body, foot, p)
 }
 
 /// The staged body, lifted onto the pad and wrecked, its footprint half
 /// size, and (with `split`) its moving parts.
-fn body(p: &BuildingParams, split: bool) -> (EditablePoly, bevy::math::Vec2, Vec<MovingPart>) {
+fn body(p: &BuildingParams, split: bool) -> (EditablePoly, bevy::math::Vec2, Vec<MovingPart>, Vec<Hole>) {
     let hx = p.width.max(2.0) * 0.5;
     let hy = p.length.max(2.0) * 0.5;
     let mut s = site::Site::new(p, hx, hy);
@@ -250,11 +267,14 @@ fn body(p: &BuildingParams, split: bool) -> (EditablePoly, bevy::math::Vec2, Vec
         K::NavalYard => naval::build(&mut s),
         K::TechLab => techlab::build(&mut s),
         K::RepairBay => repair::build(&mut s),
+        k if field::is_field(k) => field::build(&mut s),
         _ => barracks::build(&mut s),
     }
     scaffold::build(&mut s);
+    let dug = field::dug(p.rts.progress);
+    let holes: Vec<Hole> = std::mem::take(&mut s.holes).into_iter().map(|h| Hole { depth: h.depth * dug, ..h }).collect();
     let (mut m, mut parts) = s.compose(p.rts.progress, split);
-    if p.rts.pad {
+    if p.rts.pad && !field::is_field(p.kind) {
         let lift = bevy::math::Mat4::from_translation(Vec3::Z * PAD_H);
         m.vertices.values_mut().for_each(|v| v.position = lift.transform_point3(v.position));
         parts.iter_mut().for_each(|q| q.transform(lift));
@@ -276,7 +296,7 @@ fn body(p: &BuildingParams, split: bool) -> (EditablePoly, bevy::math::Vec2, Vec
         m.remove_isolated_vertices();
         m.finalize();
     }
-    (m, bevy::math::Vec2::new(hx, hy), parts)
+    (m, bevy::math::Vec2::new(hx, hy), parts, holes)
 }
 
 impl BuildingParams {

@@ -141,7 +141,7 @@ pub const RTS_BASE: Page = Page {
         P("Buildings for a real-time strategy base: each one stands on a raised pad and a diorama ground tile, builds up in steps behind scaffolding, and wrecks through five damage states."),
         H("Place one"),
         Steps(&[
-            "Open the Prefab Library (🏠 Prefabs) or the Create tab's Buildings & Props, pick RTS Base, then a building: Command Centre, Base Power Plant, Barracks, Vehicle Factory, Ore Refinery, Storage Silo, Radar / Comms Centre, Airfield, Helipad, Naval Yard, Tech Lab or Repair Bay.",
+            "Open the Prefab Library (🏠 Prefabs) or the Create tab's Buildings & Props, pick RTS Base, then a building: Command Centre, Base Power Plant, Barracks, Vehicle Factory, Ore Refinery, Storage Silo, Radar / Comms Centre, Airfield, Helipad, Naval Yard, Tech Lab or Repair Bay, or a field work: Sandbag Wall, Blast Barriers, Concrete T-Walls, Pillbox, Command Bunker, Foxhole, Razor Wire, Tank Barriers, Machine-Gun Nest, Mortar Pit, Vehicle Revetment, Checkpoint, Base Wall and Gate, Guard Tower, Searchlight Tower, Gun Emplacement or Anti-Aircraft Pit. Field works stand on the ground with dug pits, without a pad or scaffold.",
             "The prefab gets the faction's material pack. Team-colour areas use Material ID 64, which a game recolours per player.",
         ]),
         H("The RTS Base rollout (Modify tab)"),
@@ -157,7 +157,7 @@ pub const RTS_BASE: Page = Page {
             "It writes a .glb for every Build Step (0–5) and every damage state, each twice: _tile with the ground tile and _pad with the pad only.",
             "Each wrecked state has empty fx_fire_0, fx_smoke_0, fx_sparks_0… nodes where the game spawns its own fire, smoke and sparks.",
             "A .json note lists the states and files, the footprint in metres and 1 m cells, the effect points, and the shared teamcolor material. Axes: metres, +Y up, +Z forward.",
-            "Finished, intact states keep the moving parts (radar dish, factory door, hangar doors, dock crane top, repair arms) as their own nodes at their pivots; the .json lists each one's motion, axis and stops.",
+            "Finished, intact states keep the moving parts (radar dish, factory door, hangar doors, dock crane top, repair arms, gun mounts, checkpoint boom, sliding gate, searchlight) as their own nodes at their pivots; the .json lists each one's motion, axis and stops.",
         ]),
         H("Moving parts"),
         Steps(&[

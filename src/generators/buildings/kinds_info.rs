@@ -217,6 +217,23 @@ impl BuildingKind {
             NavalYard => "Naval Yard",
             TechLab => "Tech Lab",
             RepairBay => "Repair Bay",
+            SandbagLine => "Sandbag Wall (Field)",
+            BlastBarriers => "Blast Barriers",
+            TWalls => "Concrete T-Walls",
+            Pillbox => "Pillbox",
+            Bunker => "Command Bunker",
+            Foxhole => "Foxhole",
+            RazorWire => "Razor Wire",
+            TankBarriers => "Tank Barriers",
+            MgNest => "Machine-Gun Nest",
+            MortarPit => "Mortar Pit",
+            VehicleRevetment => "Vehicle Revetment",
+            Checkpoint => "Checkpoint",
+            BaseGate => "Base Wall and Gate",
+            GuardTower => "Guard Tower",
+            SearchlightTower => "Searchlight Tower",
+            GunEmplacement => "Gun Emplacement",
+            AaPit => "Anti-Aircraft Pit",
         }
     }
 }
