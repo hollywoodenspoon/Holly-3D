@@ -30,6 +30,10 @@ mod tests_r2a;
 mod tests_r2b;
 #[cfg(test)]
 mod tests_r4a;
+#[cfg(test)]
+mod tests_r4h;
+#[cfg(test)]
+mod tests_r4n;
 
 pub use effects::{EffectKind, EffectPoint};
 pub use pad::{PAD_MARGIN, TILE_MARGIN};
@@ -37,6 +41,10 @@ pub use site::Stage;
 
 /// Build Steps the rollout offers and Export RTS States writes (plus step 0).
 pub const BUILD_STEPS: u32 = 5;
+/// Naval Yard: the quay line (fraction of the half length, from the
+/// centre) and the water surface (below the tile top).
+pub const QUAY_FRAC: f32 = 0.1;
+pub const WATER_Z: f32 = -0.45;
 
 use super::{BuildingKind, BuildingParams};
 use crate::generators::kit::{self, Kit};

@@ -2366,3 +2366,16 @@ No new GPU features yet; this makes the next parity steps safe and visible.
 - Help page "20. RTS Base Prefabs" gains an *Export for a game* section.
 - The export code was drafted by DeepSeek V4 Pro from a written spec, then reviewed, fixed and tested here.
 - **Next:** R4, wave 2 advanced buildings; jointed moving parts and per-pose exports.
+
+## 86. RTS Base Prefabs: R4, five advanced buildings
+
+Five more RTS Base buildings, each with the build stages, damage states and team trim from R1 (`src/generators/buildings/rts/`):
+
+- **Airfield** (36 x 24, `airfield.rs`): an asphalt strip with centreline dashes and threshold bars, a taxiway apron, an arched hangar with its doors slid open, and a control tower with a glazed cab, beacon and windsock.
+- **Helipad** (14 x 14, `helipad.rs`): a raised round pad with a ring, an H and perimeter lights, an operations hut at the back, a windsock and a fuel bowser.
+- **Naval Yard** (28 x 20, `naval.rs`): the front of the tile is water (`pad.rs` cuts a basin below `WATER_Z`, with a concrete quay wall). On the quay are a boat shed, bollards and fenders, a slipway into the water, a rail-mounted slewing dock crane (built round its own axis, ready for moving parts) and a moored patrol boat. The scaffold wraps only the shed (`Site::scaffold_box`), and the site stakes and crates stay on land.
+- **Tech Lab** (16 x 14, `techlab.rs`): a two-storey block with curtain-wall glass, a glazed atrium, a dome, a dish and antennas on the roof, and a rear plant yard.
+- **Repair Bay** (16 x 16, `repair.rs`): an open bay with hazard markings, a gantry with a hoist, two jointed repair arms (each built round its own pivot) and a workshop hut.
+
+Tests: `tests_r4a.rs` (Airfield, Tech Lab and Repair Bay signatures, determinism, footprint), `tests_r4h.rs` (Helipad) and `tests_r4n.rs` (water level, boat and team only when complete, scaffold kept off the water). Check renders were reviewed at 70 %, complete and heavy damage.
+

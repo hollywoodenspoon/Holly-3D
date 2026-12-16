@@ -6,6 +6,7 @@ use super::super::BuildingParams;
 use super::clip;
 use crate::generators::kit::{self, Kit};
 use crate::mesh::EditablePoly;
+use bevy::math::Vec2;
 use rand_chacha::ChaCha8Rng;
 
 /// Build stages, in order. Marked and Scaffold are temporary (gone when
@@ -41,6 +42,9 @@ pub(crate) struct Site {
     pub r: ChaCha8Rng,
     pub hx: f32,
     pub hy: f32,
+    /// Centre and half size the scaffold wraps, when the body is not the
+    /// whole footprint (a naval yard's shed).
+    pub scaffold_box: Option<(Vec2, Vec2)>,
 }
 
 impl Site {
@@ -53,7 +57,7 @@ impl Site {
                 k
             })
             .collect();
-        Self { kits, p: p.clone(), r: kit::rng(p.seed, 0x5175 + p.kind as u64), hx, hy }
+        Self { kits, p: p.clone(), r: kit::rng(p.seed, 0x5175 + p.kind as u64), hx, hy, scaffold_box: None }
     }
 
     /// The kit a stage's parts go into.

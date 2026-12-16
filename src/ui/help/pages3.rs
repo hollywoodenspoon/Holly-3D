@@ -141,7 +141,7 @@ pub const RTS_BASE: Page = Page {
         P("Buildings for a real-time strategy base: each one stands on a raised pad and a diorama ground tile, builds up in steps behind scaffolding, and wrecks through five damage states."),
         H("Place one"),
         Steps(&[
-            "Open the Prefab Library (🏠 Prefabs) or the Create tab's Buildings & Props, pick RTS Base, then a building: Command Centre, Base Power Plant, Barracks, Vehicle Factory, Ore Refinery, Storage Silo or Radar / Comms Centre.",
+            "Open the Prefab Library (🏠 Prefabs) or the Create tab's Buildings & Props, pick RTS Base, then a building: Command Centre, Base Power Plant, Barracks, Vehicle Factory, Ore Refinery, Storage Silo, Radar / Comms Centre, Airfield, Helipad, Naval Yard, Tech Lab or Repair Bay.",
             "The prefab gets the faction's material pack. Team-colour areas use Material ID 64, which a game recolours per player.",
         ]),
         H("The RTS Base rollout (Modify tab)"),

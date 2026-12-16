@@ -5,7 +5,8 @@
 
 use super::ids;
 use super::site::{Site, Stage};
-use bevy::math::{Vec2, Vec3};
+use crate::generators::kit::Kit;
+use bevy::math::{Mat4, Vec2, Vec3};
 use rand::Rng;
 
 /// Scaffold stand-off from the walls, lift height and bay width.
@@ -19,15 +20,23 @@ pub fn build(s: &mut Site) {
     // The frame's top, not masts or aerials on the roof.
     let top = s.extent(Stage::Frame).map_or(3.0, |(_, hi)| hi);
     let (hx, hy) = (s.hx, s.hy);
-    marked(s, hx, hy);
-    scaffold(s, hx + GAP, hy + GAP, top);
-    if 2.0 * hx.max(hy) >= CRANE_FROM {
-        crane(s, hx, hy, top);
-    }
+    let (c, half, base) = match s.scaffold_box {
+        Some((c, h)) => (c, h, Vec2::new(h.x + 2.9, 0.0)),
+        None => (Vec2::ZERO, Vec2::new(hx, hy), Vec2::new(hx + 2.9, hy + 2.9)),
+    };
+    marked(s, c, half.x, half.y);
+    let big = 2.0 * hx.max(hy) >= CRANE_FROM;
+    s.k(Stage::Scaffold).at(Mat4::from_translation(c.extend(0.0)), |k| {
+        scaffold(k, half.x + GAP, half.y + GAP, top);
+        if big {
+            crane(k, base, half, top);
+        }
+    });
 }
 
-fn marked(s: &mut Site, hx: f32, hy: f32) {
-    let corners = [Vec2::new(-hx, -hy), Vec2::new(hx, -hy), Vec2::new(hx, hy), Vec2::new(-hx, hy)];
+/// Stakes round the box at `o` (half size `hx`, `hy`), crates in front.
+fn marked(s: &mut Site, o: Vec2, hx: f32, hy: f32) {
+    let corners = [Vec2::new(-hx, -hy), Vec2::new(hx, -hy), Vec2::new(hx, hy), Vec2::new(-hx, hy)].map(|c| c + o);
     let k = s.k(Stage::Marked);
     for (i, c) in corners.iter().enumerate() {
         k.mat(ids::PLANKS).block((*c - Vec2::splat(0.05)).extend(0.0), (*c + Vec2::splat(0.05)).extend(0.8));
@@ -39,8 +48,8 @@ fn marked(s: &mut Site, hx: f32, hy: f32) {
     // Site crates and plank stacks beside the front-left corner.
     let n = s.r.gen_range(3..=5);
     for i in 0..n {
-        let x = -hx + 0.6 + i as f32 * 1.1;
-        let y = -hy - 1.2 - s.r.gen_range(0.0..0.4);
+        let x = o.x - hx + 0.6 + i as f32 * 1.1;
+        let y = o.y - hy - 1.2 - s.r.gen_range(0.0..0.4);
         let h = s.r.gen_range(0.5..0.9);
         let k = s.k(Stage::Marked);
         if i % 2 == 0 {
@@ -55,9 +64,8 @@ fn marked(s: &mut Site, hx: f32, hy: f32) {
     }
 }
 
-fn scaffold(s: &mut Site, ax: f32, ay: f32, top: f32) {
+fn scaffold(k: &mut Kit, ax: f32, ay: f32, top: f32) {
     let lifts = ((top / LIFT).ceil() as usize).max(1);
-    let k = s.k(Stage::Scaffold);
     // Inner and outer standards on each side, bay by bay.
     let sides = [(Vec2::new(-ax, -ay), Vec2::new(ax, -ay), -Vec2::Y), (Vec2::new(ax, -ay), Vec2::new(ax, ay), Vec2::X), (Vec2::new(ax, ay), Vec2::new(-ax, ay), Vec2::Y), (Vec2::new(-ax, ay), Vec2::new(-ax, -ay), -Vec2::X)];
     for (a, b, out) in sides {
@@ -89,11 +97,10 @@ fn scaffold(s: &mut Site, ax: f32, ay: f32, top: f32) {
     }
 }
 
-/// A small tower crane at the back-right corner, jib over the building.
-fn crane(s: &mut Site, hx: f32, hy: f32, top: f32) {
-    let base = Vec2::new(hx + 2.9, hy + 2.9);
+/// A small tower crane at `base` (beside the box of half size `half`, both
+/// round its centre), jib over the building.
+fn crane(k: &mut Kit, base: Vec2, half: Vec2, top: f32) {
     let h = top + 8.0;
-    let k = s.k(Stage::Scaffold);
     // Its base stands on the tile, off the pad.
     k.mat(ids::CONCRETE).block((base - Vec2::splat(1.0)).extend(-super::PAD_H), (base + Vec2::splat(1.0)).extend(0.5));
     let m = 0.55;
@@ -111,7 +118,7 @@ fn crane(s: &mut Site, hx: f32, hy: f32, top: f32) {
     // Slewing cab, jib over the site and counter-jib with its weight.
     k.mat(ids::PAINT_DARK).block((base - Vec2::splat(0.9)).extend(h), (base + Vec2::splat(0.9)).extend(h + 1.4));
     let dir = (-base).normalize_or_zero();
-    let jib = (hx.max(hy) * 2.0).max(10.0);
+    let jib = (half.x.max(half.y) * 2.0).max(10.0);
     k.mat(ids::HAZARD).beam(base.extend(h + 1.6), (base + dir * jib).extend(h + 1.6), 0.5, 0.6);
     k.beam(base.extend(h + 1.6), (base - dir * jib * 0.3).extend(h + 1.6), 0.5, 0.6);
     let cw = base - dir * jib * 0.28;

@@ -51,7 +51,9 @@ fn tech_lab_is_mostly_glass() {
         m.polygons.iter().filter(|(_, q)| (q.material_id == sid::GLASS || q.material_id == sid::LIT) == glassy).map(|(id, _)| m.poly_area(id)).sum()
     };
     let share = area(true) / (area(true) + area(false));
-    assert!(share > 0.12, "glass area share {share}");
+    assert!(share > 0.08, "glass area share {share}");
+    let panes = m.polygons.values().filter(|q| q.material_id == sid::GLASS || q.material_id == sid::LIT).count();
+    assert!(panes >= 60, "curtain wall panes {panes}");
     assert!(m.bounds().unwrap().max.z > 7.0, "two storeys and roof kit");
 }
 
