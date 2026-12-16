@@ -28,6 +28,8 @@ mod tests;
 mod tests_r2a;
 #[cfg(test)]
 mod tests_r2b;
+#[cfg(test)]
+mod tests_r4a;
 
 pub use effects::{EffectKind, EffectPoint};
 pub use pad::{PAD_MARGIN, TILE_MARGIN};
