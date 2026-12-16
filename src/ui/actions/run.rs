@@ -74,6 +74,11 @@ impl Action {
             SavePoseState => ed.save_pose_state(),
             ExportPoseStates => file_menu::export_states(ed),
             ExportRtsStates => file_menu::export_rts_states(ed),
+            RigRtsParts => {
+                if let Err(e) = ed.rig_rts_parts() {
+                    ed.status = e;
+                }
+            }
             SetTurret => ed.set_mech_flag(MechFlag::Turret),
             SetMainGun => ed.set_mech_flag(MechFlag::Gun),
             MarkTeamColour => ed.mark_team_colour(),
@@ -228,6 +233,7 @@ impl Action {
             SavePoseState => !ed.scene.assembly.joints.is_empty(),
             ExportPoseStates => ed.scene.assembly.turret.is_some(),
             ExportRtsStates => ed.selected_rts().is_some(),
+            RigRtsParts => ed.can_rig_rts(),
             SetTurret | SetMainGun => ed.current().is_some(),
             MarkTeamColour => ed.in_sub_object() && ed.sub == SubObject::Polygon,
             Constrain(c) => ed.spline_level() == Some(c.level()),

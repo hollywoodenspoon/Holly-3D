@@ -3,6 +3,7 @@
 //! turns: built round its vertical axis) and a fenced compound with a gate.
 
 use super::parts::{dish, door, facade, fence, lattice, roof_unit, shell, PLINTH};
+use super::moving::Motion;
 use super::site::{Site, Stage};
 use super::ids;
 use crate::generators::kit::{self, ids as sid};
@@ -81,10 +82,11 @@ fn turntable_dish(s: &mut Site, at: Vec2) {
     s.k(Stage::Foundation).mat(ids::CONCRETE).block((at - Vec2::splat(1.3)).extend(0.06), (at + Vec2::splat(1.3)).extend(0.3));
     let k = s.k(Stage::Walls);
     k.mat(ids::CONCRETE).frustum(at.extend(0.3), 0.9, 0.7, PED_H - 0.3, 12, true);
-    let k = s.k(Stage::Roof);
-    k.mat(ids::PAINT_DARK).frustum(at.extend(PED_H), 1.05, 1.05, 0.15, 16, true);
-    k.mat(ids::HAZARD).frustum(at.extend(PED_H + 0.15), 0.95, 0.95, 0.05, 16, false);
-    dish(k, at.extend(PED_H + 0.2), DISH_R);
+    s.part("dish", Motion::Turn, at.extend(PED_H), Vec3::Z, None, |k| {
+        k.mat(ids::PAINT_DARK).frustum(at.extend(PED_H), 1.05, 1.05, 0.15, 16, true);
+        k.mat(ids::HAZARD).frustum(at.extend(PED_H + 0.15), 0.95, 0.95, 0.05, 16, false);
+        dish(k, at.extend(PED_H + 0.2), DISH_R);
+    });
     let t = s.k(Stage::Team);
     t.mat(ids::TEAM).frustum(at.extend(0.5), 0.92, 0.82, 0.3, 12, false);
 }

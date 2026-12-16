@@ -94,17 +94,26 @@ fn round(x: f32) -> f32 {
     (x * 10000.0).round() / 10000.0
 }
 
-fn export_variant(path: &Path, p: &BuildingParams, materials: &[MatInfo], effect_nodes: &[EffectNode]) -> Result<(), String> {
-    let mesh = p.build();
-    let items = vec![MeshItem { name: "body".into(), mesh, transform: Mat4::IDENTITY, materials: materials.to_vec() }];
+/// Writes one state's `.glb`: the body, each moving part as its own node
+/// at its pivot (finished, intact states only), and the effect nodes.
+/// Returns whether the moving parts are separate nodes.
+fn export_variant(path: &Path, p: &BuildingParams, materials: &[MatInfo], effect_nodes: &[EffectNode]) -> Result<bool, String> {
+    let (mesh, parts) = rts::build_split(p, true);
+    let mut items = vec![MeshItem { name: "body".into(), mesh, transform: Mat4::IDENTITY, materials: materials.to_vec() }];
+    for part in &parts {
+        let transform = Mat4::from_translation(part.pivot);
+        items.push(MeshItem { name: part.name.clone(), mesh: part.local_mesh(), transform, materials: materials.to_vec() });
+    }
     let (mut doc, bin) = gltf_export::build(&items, None);
 
     // Plain material names, matching `export_tree`.
-    for prim in doc["meshes"][0]["primitives"].as_array().cloned().unwrap_or_default() {
-        let (Some(mi), Some(id)) = (prim["material"].as_u64(), prim["extras"]["ilex"]["mat_id"].as_u64()) else {
-            continue;
-        };
-        doc["materials"][mi as usize]["name"] = json!(items[0].material_for(id as u16).name);
+    for (i, item) in items.iter().enumerate() {
+        for prim in doc["meshes"][i]["primitives"].as_array().cloned().unwrap_or_default() {
+            let (Some(mi), Some(id)) = (prim["material"].as_u64(), prim["extras"]["ilex"]["mat_id"].as_u64()) else {
+                continue;
+            };
+            doc["materials"][mi as usize]["name"] = json!(item.material_for(id as u16).name);
+        }
     }
 
     // Append EMPTY effect nodes (no "mesh" key) and add them to scene 0.
@@ -124,7 +133,31 @@ fn export_variant(path: &Path, p: &BuildingParams, materials: &[MatInfo], effect
     doc["scenes"][0]["nodes"] = scene_nodes;
 
     let bytes = gltf_export::glb_bytes(&doc, &bin);
-    std::fs::write(path, bytes).map_err(|e| e.to_string())
+    std::fs::write(path, bytes).map_err(|e| e.to_string())?;
+    Ok(!parts.is_empty())
+}
+
+/// The moving nodes of the finished building, for the JSON manifest.
+fn moving_json(p: &BuildingParams) -> Value {
+    let mut done = p.clone();
+    done.rts.progress = 1.0;
+    done.rts.damage = RtsDamage::Intact;
+    done.rts.pad = true;
+    let yup = z_to_y_up();
+    let parts = rts::build_split(&done, true).1;
+    json!(
+        parts
+            .iter()
+            .map(|m| json!({
+                "node": m.name.as_str(),
+                "motion": m.motion.label(),
+                "pivot": yup.transform_point3(m.pivot).to_array().map(round),
+                "axis": yup.transform_vector3(m.axis).to_array().map(round),
+                "units": if m.motion == rts::Motion::Turn { "degrees" } else { "metres" },
+                "limits": m.limits.map(|(a, b)| [round(a), round(b)]),
+            }))
+            .collect::<Vec<_>>()
+    )
 }
 
 /// Writes one `.glb` per state and ground variant, then a JSON manifest.
@@ -154,7 +187,7 @@ pub fn export(dir: &Path, stem: &str, p: &BuildingParams, mat: &Material, steps:
         let effects = if state.damage == RtsDamage::Intact { Vec::new() } else { effect_nodes_for(&pad) };
 
         let tile_file = format!("{stem}_{}_tile.glb", state.stem);
-        export_variant(&dir.join(tile_file.as_str()), &tile, &materials, &effects)?;
+        let split = export_variant(&dir.join(tile_file.as_str()), &tile, &materials, &effects)?;
         files.push(tile_file.clone());
 
         let pad_file = format!("{stem}_{}_pad.glb", state.stem);
@@ -169,6 +202,7 @@ pub fn export(dir: &Path, stem: &str, p: &BuildingParams, mat: &Material, steps:
             "tile": tile_file,
             "pad": pad_file,
             "effects": effect_json(&effects),
+            "moving_nodes_separate": split,
         }));
     }
 
@@ -193,7 +227,7 @@ pub fn export(dir: &Path, stem: &str, p: &BuildingParams, mat: &Material, steps:
         "team_material": TEAM_MAT,
         "build_steps": steps,
         "states": rows,
-        "moving_nodes": []
+        "moving_nodes": moving_json(p)
     });
 
     let json_file = format!("{stem}.json");

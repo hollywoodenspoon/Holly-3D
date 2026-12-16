@@ -11,6 +11,7 @@ mod command;
 mod effects;
 mod factory;
 mod helipad;
+mod moving;
 mod naval;
 mod pad;
 mod parts;
@@ -34,9 +35,12 @@ mod tests_r4a;
 mod tests_r4h;
 #[cfg(test)]
 mod tests_r4n;
+#[cfg(test)]
+mod tests_moving;
 
 pub use effects::{EffectKind, EffectPoint};
 pub use pad::{PAD_MARGIN, TILE_MARGIN};
+pub use moving::{Motion, MovingPart};
 pub use site::Stage;
 
 /// Build Steps the rollout offers and Export RTS States writes (plus step 0).
@@ -206,21 +210,30 @@ pub const PAD_H: f32 = 0.35;
 
 /// The prefab: ground tile, pad and the staged, damaged body.
 pub fn build(p: &BuildingParams) -> EditablePoly {
+    build_split(p, false).0
+}
+
+/// The prefab, and with `split` on a finished, intact building its moving
+/// parts on their own (left out of the mesh). Otherwise the list is empty
+/// and the parts stay in the mesh.
+pub fn build_split(p: &BuildingParams, split: bool) -> (EditablePoly, Vec<MovingPart>) {
+    let split = split && p.rts.damage == RtsDamage::Intact;
+    let (body, _, parts) = body(p, split);
     let mut kit = Kit::new();
-    kit.append(&body(p).0);
+    kit.append(&body);
     pad::build(&mut kit, p);
-    kit.finish()
+    (kit.finish(), parts)
 }
 
 /// Effect points for the current damage state (on the wrecked body).
 pub fn effect_points(p: &BuildingParams) -> Vec<EffectPoint> {
-    let (body, foot) = body(p);
+    let (body, foot, _) = body(p, false);
     effects::points(&body, foot, p)
 }
 
-/// The staged body, lifted onto the pad and wrecked, plus its footprint
-/// half size.
-fn body(p: &BuildingParams) -> (EditablePoly, bevy::math::Vec2) {
+/// The staged body, lifted onto the pad and wrecked, its footprint half
+/// size, and (with `split`) its moving parts.
+fn body(p: &BuildingParams, split: bool) -> (EditablePoly, bevy::math::Vec2, Vec<MovingPart>) {
     let hx = p.width.max(2.0) * 0.5;
     let hy = p.length.max(2.0) * 0.5;
     let mut s = site::Site::new(p, hx, hy);
@@ -240,10 +253,11 @@ fn body(p: &BuildingParams) -> (EditablePoly, bevy::math::Vec2) {
         _ => barracks::build(&mut s),
     }
     scaffold::build(&mut s);
-    let mut m = s.compose(p.rts.progress);
+    let (mut m, mut parts) = s.compose(p.rts.progress, split);
     if p.rts.pad {
         let lift = bevy::math::Mat4::from_translation(Vec3::Z * PAD_H);
         m.vertices.values_mut().for_each(|v| v.position = lift.transform_point3(v.position));
+        parts.iter_mut().for_each(|q| q.transform(lift));
     }
     let r = &p.rts;
     if r.damage.burns_trim() {
@@ -262,7 +276,7 @@ fn body(p: &BuildingParams) -> (EditablePoly, bevy::math::Vec2) {
         m.remove_isolated_vertices();
         m.finalize();
     }
-    (m, bevy::math::Vec2::new(hx, hy))
+    (m, bevy::math::Vec2::new(hx, hy), parts)
 }
 
 impl BuildingParams {

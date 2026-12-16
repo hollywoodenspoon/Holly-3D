@@ -18,6 +18,7 @@ impl Action {
             JointTool => "Click two parts to link them with a joint",
             SavePoseState => "Save every joint's pose as a named state (Pivot tab > Pose States)",
             ExportPoseStates => "One .glb per pose state with body, turret and gun nodes, plus a JSON note",
+            RigRtsParts => "Selected RTS Base building: splits its dish, doors, crane top or arms into parts on hinges and sliders, ready to pose",
             ExportRtsStates => "Selected RTS Base building: a .glb per build step and damage state, with ground tile and pad-only, effect nodes, plus a JSON note",
             SetTurret => "Flag the selected part as the turning turret (click again to unflag)",
             SetMainGun => "Flag the selected part as the main gun, carried by the turret (click again to unflag)",

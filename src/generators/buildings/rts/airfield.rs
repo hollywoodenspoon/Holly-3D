@@ -7,6 +7,7 @@
 
 use super::super::pane_id;
 use super::parts::{door, facade, shell, PLINTH};
+use super::moving::Motion;
 use super::site::{Site, Stage};
 use super::ids;
 use crate::generators::kit::{self, ids as sid};
@@ -136,8 +137,17 @@ fn hangar(s: &mut Site, c: Vec2, half: Vec2) {
     }
     // Door guide rail and the two leaves slid open to either side.
     k.block(Vec3::new(x0, y0 - 0.5, PLINTH + DOOR_H + 0.15), Vec3::new(x1, y0 - 0.38, PLINTH + DOOR_H + 0.3));
-    k.mat(ids::PAINT).block(Vec3::new(x0 + 0.2, y0 - 0.38, PLINTH), Vec3::new(dl - 0.1, y0 - 0.2, PLINTH + DOOR_H + 0.1));
-    k.block(Vec3::new(dr + 0.1, y0 - 0.38, PLINTH), Vec3::new(x1 - 0.2, y0 - 0.2, PLINTH + DOOR_H + 0.1));
+    // Each leaf is a moving part: it slides in along X to close the door.
+    let mid = (dl + dr) * 0.5;
+    for (name, a, b, dir) in [("door_left", x0 + 0.2, dl - 0.1, 1.0f32), ("door_right", dr + 0.1, x1 - 0.2, -1.0)] {
+        let pivot = Vec3::new((a + b) * 0.5, y0 - 0.29, PLINTH);
+        let shut = if dir > 0.0 { mid - b } else { a - mid };
+        s.part(name, Motion::Slide, pivot, Vec3::X * dir, Some((0.0, shut)), |k| {
+            k.mat(ids::PAINT).block(Vec3::new(a, y0 - 0.38, PLINTH), Vec3::new(b, y0 - 0.2, PLINTH + DOOR_H + 0.1));
+            k.mat(ids::PAINT_DARK).block(Vec3::new(a, y0 - 0.4, PLINTH + 1.0), Vec3::new(b, y0 - 0.38, PLINTH + 1.15));
+        });
+    }
+    let k = s.k(Stage::Roof);
     k.mat(ids::HAZARD).block(Vec3::new(dl, y0 - 0.9, 0.05), Vec3::new(dr, y0 - 0.7, 0.08));
     k.mat(ids::PAINT_DARK).block(Vec3::new(x1 + 0.2, y0 + 0.2, PLINTH), Vec3::new(x1 + 0.7, y0 + 0.5, 3.2));
     k.mat(glow).block(Vec3::new(x1 + 0.1, y0 + 0.1, 3.2), Vec3::new(x1 + 0.8, y0 + 0.6, 3.4));

@@ -3,6 +3,7 @@
 //! two-storey office annex and a hazard-marked vehicle apron.
 
 use super::parts::{facade, fence, roof_unit, shell, PLINTH};
+use super::moving::Motion;
 use super::site::{Site, Stage};
 use super::ids;
 use crate::generators::kit::{self, ids as sid, Kit};
@@ -13,8 +14,6 @@ const SAG: f32 = 2.8;
 const SEGS: usize = 8;
 const DOOR_W: f32 = 7.0;
 const DOOR_H: f32 = 4.7;
-/// How far the roller door is raised (it rolls up along +Z).
-const DOOR_UP: f32 = 2.3;
 
 /// Arch points in (y, z): `n + 1` points from the left eave to the right.
 struct Arch {
@@ -149,21 +148,23 @@ fn hangar_roof(s: &mut Site, c: Vec2, half: Vec2) {
     }
 }
 
-/// The roller door as its own part: slats, side guides, header drum and a
-/// team-colour frame. SLIDE AXIS: the slat curtain moves along +Z (rolls up
-/// into the header drum); here it stands `DOOR_UP` metres raised.
+/// The roller door: the slat curtain is a moving part (built shut, it
+/// slides up along +Z into the header drum), then the side guides, the
+/// drum and a team-colour frame.
 fn door_part(s: &mut Site, c: Vec2, half: Vec2) {
     let y = c.y - half.y;
     let (dl, dr) = (c.x - DOOR_W * 0.5, c.x + DOOR_W * 0.5);
-    let k = s.k(Stage::Roof);
     let top = PLINTH + DOOR_H;
-    let n = ((DOOR_H - DOOR_UP) / 0.4) as usize;
-    for i in 0..n {
-        let z = top - 0.4 * (i + 1) as f32;
-        k.mat(if i % 2 == 0 { ids::PAINT } else { ids::PAINT_DARK }).block(Vec3::new(dl, y - 0.07, z), Vec3::new(dr, y - 0.01, z + 0.38));
-    }
-    let z = top - 0.4 * n as f32;
-    k.mat(ids::HAZARD).block(Vec3::new(dl, y - 0.09, z - 0.12), Vec3::new(dr, y - 0.01, z));
+    let n = (DOOR_H / 0.4) as usize;
+    s.part("door", Motion::Slide, Vec3::new(c.x, y - 0.04, PLINTH), Vec3::Z, Some((0.0, DOOR_H - 0.5)), |k| {
+        for i in 0..n {
+            let z = top - 0.4 * (i + 1) as f32;
+            k.mat(if i % 2 == 0 { ids::PAINT } else { ids::PAINT_DARK }).block(Vec3::new(dl, y - 0.07, z), Vec3::new(dr, y - 0.01, z + 0.38));
+        }
+        let z = top - 0.4 * n as f32;
+        k.mat(ids::HAZARD).block(Vec3::new(dl, y - 0.09, z - 0.12), Vec3::new(dr, y - 0.01, z));
+    });
+    let k = s.k(Stage::Roof);
     k.mat(ids::PAINT_DARK).tube(Vec3::new(dl, y - 0.25, top - 0.25), Vec3::new(dr, y - 0.25, top - 0.25), 0.25, 10);
     k.block(Vec3::new(dl - 0.05, y - 0.1, PLINTH), Vec3::new(dl + 0.1, y, top));
     k.block(Vec3::new(dr - 0.1, y - 0.1, PLINTH), Vec3::new(dr + 0.05, y, top));

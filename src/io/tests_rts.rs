@@ -145,3 +145,28 @@ fn editor_exports_selected_rts_building() {
     assert!(ed.export_rts_states(&dir.join("none.glb")).is_err());
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn moving_parts_are_their_own_nodes_when_intact() {
+    let p = BuildingParams::of(BuildingKind::RadarCentre);
+    let mut mat = Material::default();
+    p.pack().apply(&mut mat);
+    let dir = tmp("moving");
+    rts_export::export(&dir, "radar", &p, &mat, 5).unwrap();
+    let json: Value = serde_json::from_slice(&std::fs::read(dir.join("radar.json")).unwrap()).unwrap();
+    let moving = json["moving_nodes"].as_array().unwrap();
+    assert_eq!(moving.len(), 1);
+    assert_eq!(moving[0]["node"], "dish");
+    assert_eq!(moving[0]["motion"], "turn");
+    // The turn axis is world up (+Y in the file).
+    assert_eq!(moving[0]["axis"], serde_json::json!([0.0, 1.0, 0.0]));
+    let names = |f: &str| -> Vec<String> {
+        read_glb(&dir.join(f))["nodes"].as_array().unwrap().iter().filter_map(|n| n["name"].as_str().map(str::to_owned)).collect()
+    };
+    assert!(names("radar_intact_tile.glb").contains(&"dish".to_owned()));
+    assert!(names("radar_build_5_pad.glb").contains(&"dish".to_owned()));
+    assert!(!names("radar_destroyed_tile.glb").contains(&"dish".to_owned()), "wrecked: one body");
+    let states = json["states"].as_array().unwrap();
+    assert!(states.iter().any(|s| s["moving_nodes_separate"] == true));
+    std::fs::remove_dir_all(&dir).ok();
+}

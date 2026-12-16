@@ -6,6 +6,7 @@
 //! are roof-stage.
 
 use super::parts::{facade, fence, roof_unit, shell, PLINTH};
+use super::moving::Motion;
 use super::site::{Site, Stage};
 use super::ids;
 use crate::generators::kit::{self, ids as sid, Kit};
@@ -105,7 +106,10 @@ fn arm(s: &mut Site, at: Vec2, yaw: f32, side: f32) {
     let k = s.k(Stage::Roof);
     k.mat(ids::CONCRETE).frustum(at.extend(0.06), 0.8, 0.7, 1.2, 12, true);
     k.mat(ids::HAZARD).frustum(at.extend(0.06), 0.84, 0.84, 0.12, 12, false);
-    k.at(Mat4::from_translation(at.extend(1.26)) * Mat4::from_rotation_z(yaw), |k| turret(k, side));
+    let name = if side < 0.0 { "arm_left" } else { "arm_right" };
+    s.part(name, Motion::Turn, at.extend(1.26), Vec3::Z, Some((-150.0, 150.0)), |k| {
+        k.at(Mat4::from_translation(at.extend(1.26)) * Mat4::from_rotation_z(yaw), |k| turret(k, side));
+    });
 }
 
 fn turret(k: &mut Kit, side: f32) {

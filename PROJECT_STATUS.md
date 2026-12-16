@@ -2379,3 +2379,16 @@ Five more RTS Base buildings, each with the build stages, damage states and team
 
 Tests: `tests_r4a.rs` (Airfield, Tech Lab and Repair Bay signatures, determinism, footprint), `tests_r4h.rs` (Helipad) and `tests_r4n.rs` (water level, boat and team only when complete, scaffold kept off the water). Check renders were reviewed at 70 %, complete and heavy damage.
 
+## 87. RTS Base Prefabs: moving parts
+
+- **Generator** (`rts/moving.rs`): `Site::part(name, motion, pivot, axis, limits, |k| ...)` builds a moving part in its own kit, in the Roof stage's frame (so the turned Naval Yard works). `rts::build_split(p, true)` returns the body without them plus a `MovingPart` list (name, Turn or Slide, pivot, axis, stops, mesh), only when the building is finished and intact. Otherwise, and in a plain `build`, they are merged into the Roof stage, so every other state is unchanged.
+- **Parts:**
+  - Radar Centre: `dish` (turns).
+  - Vehicle Factory: `door` (slides up 0 to 4.2 m). It is now built shut.
+  - Airfield: `door_left` and `door_right` (slide in to close).
+  - Naval Yard: `crane_top` (turns).
+  - Repair Bay: `arm_left` and `arm_right` (turn within ±150°).
+- **Export RTS States:** finished, intact files carry each part as its own node at its pivot. The JSON `moving_nodes` lists node, motion, pivot, axis (Y-up), units and limits, and each state row says `moving_nodes_separate`.
+- **Rig RTS Moving Parts** (Tools menu, `src/editor/rts_rig.rs`): turns the selected building into an Editable Poly body (grounded) plus one object per part, on a Revolute or Slider joint with its stops, ready for Pose States. One undo step.
+- Tests: `rts/tests_moving.rs` (names, no lost polygons, pivots inside the footprint, merged while building or damaged), `io/tests_rts.rs` (dish node and JSON) and `editor/tests_rts_rig.rs` (objects, joints, turning the dish, door stops, undo).
+

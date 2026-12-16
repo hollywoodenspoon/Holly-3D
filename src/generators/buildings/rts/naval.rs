@@ -6,6 +6,7 @@
 //! axis). A patrol boat lies at the berth once the yard is complete.
 
 use super::parts::{door, facade, roof_unit, shell, PLINTH};
+use super::moving::Motion;
 use super::site::{Site, Stage};
 use super::{ids, PAD_H, QUAY_FRAC, WATER_Z};
 use crate::generators::kit::{self, ids as sid, Kit};
@@ -121,8 +122,9 @@ fn crane(s: &mut Site, at: Vec2) {
     k.mat(ids::PAINT_DARK).block((at - Vec2::splat(1.0)).extend(4.5), (at + Vec2::splat(1.0)).extend(5.0));
     k.mat(ids::PAINT_DARK).frustum(at.extend(5.0), 0.8, 0.8, 0.3, 12, true);
     let em = s.p.emissive;
-    let k = s.k(Stage::Roof);
-    k.at(Mat4::from_translation(at.extend(5.3)), |k| slewing(k, em));
+    s.part("crane_top", Motion::Turn, at.extend(5.3), Vec3::Z, None, |k| {
+        k.at(Mat4::from_translation(at.extend(5.3)), |k| slewing(k, em));
+    });
     let t = s.k(Stage::Team);
     t.mat(ids::TEAM).block(Vec3::new(at.x - 1.02, at.y - 1.02, 4.6), Vec3::new(at.x + 1.02, at.y + 1.02, 4.85));
 }

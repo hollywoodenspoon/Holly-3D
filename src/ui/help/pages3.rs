@@ -157,6 +157,13 @@ pub const RTS_BASE: Page = Page {
             "It writes a .glb for every Build Step (0–5) and every damage state, each twice: _tile with the ground tile and _pad with the pad only.",
             "Each wrecked state has empty fx_fire_0, fx_smoke_0, fx_sparks_0… nodes where the game spawns its own fire, smoke and sparks.",
             "A .json note lists the states and files, the footprint in metres and 1 m cells, the effect points, and the shared teamcolor material. Axes: metres, +Y up, +Z forward.",
+            "Finished, intact states keep the moving parts (radar dish, factory door, hangar doors, dock crane top, repair arms) as their own nodes at their pivots; the .json lists each one's motion, axis and stops.",
+        ]),
+        H("Moving parts"),
+        Steps(&[
+            "Select one RTS building with moving parts, then Tools, Rig RTS Moving Parts.",
+            "The body becomes an Editable Poly and each part its own object on a hinge or a slider, with its stops.",
+            "Turn or slide a part with its joint in the Hierarchy tab, then Save Pose State (for example door open). Undo goes back to the building.",
         ]),
         ShowMe("Open the Prefab Library", Show::Act(Action::BuildingsBrowser)),
     ],

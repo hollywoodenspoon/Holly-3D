@@ -4,6 +4,7 @@
 
 use super::super::BuildingParams;
 use super::clip;
+use super::moving::MovingPart;
 use crate::generators::kit::{self, Kit};
 use crate::mesh::EditablePoly;
 use bevy::math::Vec2;
@@ -45,6 +46,8 @@ pub(crate) struct Site {
     /// Centre and half size the scaffold wraps, when the body is not the
     /// whole footprint (a naval yard's shed).
     pub scaffold_box: Option<(Vec2, Vec2)>,
+    /// Moving parts (`moving.rs`), part of the Roof stage.
+    pub(crate) parts: Vec<super::moving::PartKit>,
 }
 
 impl Site {
@@ -57,7 +60,7 @@ impl Site {
                 k
             })
             .collect();
-        Self { kits, p: p.clone(), r: kit::rng(p.seed, 0x5175 + p.kind as u64), hx, hy, scaffold_box: None }
+        Self { kits, p: p.clone(), r: kit::rng(p.seed, 0x5175 + p.kind as u64), hx, hy, scaffold_box: None, parts: Vec::new() }
     }
 
     /// The kit a stage's parts go into.
@@ -78,10 +81,19 @@ impl Site {
         (lo <= hi).then_some((lo, hi))
     }
 
-    /// The body at Build Progress `progress` (0..=1).
-    pub fn compose(self, progress: f32) -> EditablePoly {
+    /// The body at Build Progress `progress` (0..=1). With `split` on a
+    /// finished building the moving parts come back on their own; else
+    /// they are merged into the Roof stage.
+    pub fn compose(mut self, progress: f32, split: bool) -> (EditablePoly, Vec<MovingPart>) {
         let t = progress.clamp(0.0, 1.0);
         let done = t >= 1.0 - 1e-4;
+        let parts: Vec<MovingPart> = std::mem::take(&mut self.parts).into_iter().map(|p| p.finish()).collect();
+        let parts = if split && done {
+            parts
+        } else {
+            parts.iter().for_each(|p| self.kits[Stage::Roof as usize].append(&p.mesh));
+            Vec::new()
+        };
         // 0..20 % marked out, then each rising stage takes a fifth.
         let s = t * 5.0;
         let cur = s.floor() as usize;
@@ -131,6 +143,6 @@ impl Site {
             }
             out.append(&m);
         }
-        out.finish()
+        (out.finish(), parts)
     }
 }
