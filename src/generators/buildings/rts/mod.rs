@@ -11,6 +11,7 @@ mod command;
 mod effects;
 mod factory;
 mod field;
+mod field_damage;
 mod fparts;
 mod ground;
 mod helipad;
@@ -283,8 +284,12 @@ fn body(p: &BuildingParams, split: bool) -> (EditablePoly, bevy::math::Vec2, Vec
     if r.damage.burns_trim() {
         m.polygons.values_mut().filter(|q| q.material_id == ids::TEAM).for_each(|q| q.material_id = kit::ids::CHARRED);
     }
-    let rp = ruin::RuinParams { level: r.damage.level(), ..p.ruin.clone() };
-    ruin::apply(&mut m, &rp, false);
+    if field::is_field(p.kind) {
+        field_damage::apply(&mut m, r.damage, p.seed, bevy::math::Vec2::new(hx, hy), &holes);
+    } else {
+        let rp = ruin::RuinParams { level: r.damage.level(), ..p.ruin.clone() };
+        ruin::apply(&mut m, &rp, false);
+    }
     if r.damage != RtsDamage::Intact {
         // Debris thrown past the tile (or the pad) would float: drop it.
         let lim = pad::reach(p) + bevy::math::Vec2::splat(0.2);

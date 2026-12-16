@@ -2399,6 +2399,11 @@ Tests: `tests_r4a.rs` (Airfield, Tech Lab and Repair Bay signatures, determinism
 - **Stages for field works:** Foundation is digging and berms; Frame is revetment, pickets and frames; Walls is the main body; Roof is fittings and weapons; Team is the team-colour trim.
 - **Shared pieces** (`rts/fparts.rs`): sandbags, bag lines and rings, berms and berm rings, wire coils, pickets, barrier cubes, concrete teeth, steel hedgehogs and camouflage nets.
 - **Moving parts:** Machine-Gun Nest `gun`, Checkpoint `boom` (lifts 0 to 85°), Base Wall and Gate `gate` (slides 4.2 m), Searchlight Tower `light`, Gun Emplacement `turret` and Anti-Aircraft Pit `gun`. Like the other parts, they export as their own nodes and can be rigged with Rig RTS Moving Parts.
-- **Damage** uses the standard Ruin states for now; field-specific damage (burst sandbags, craters) comes later, and so do trenches.
-- **Tests:** `rts/tests_r5.rs` (no pad or scaffold, the earth patch, holes cut the tile, holes deepen with progress) and `tests_r5a/b/c.rs` (each field work: valid, deterministic, team colour, fewer faces half-built, inside its footprint, plus its own signature), with the new parts in `tests_moving.rs`.
+- **Damage** (`rts/field_damage.rs`, in place of the building Ruin pass): every connected piece (a sandbag, barrier, tooth, slab or beam) is kept, knocked askew or blown away. A blown-away piece leaves spilled sand with a burst bag, concrete chunks or a fallen plank.
+  - Damaged: about 12 % of pieces lost and one shell crater.
+  - Heavily Damaged: about 35 % lost, two craters, scorching, and big slabs lean.
+  - Destroyed: over half lost; anything resting above 1.5 m falls and tall pieces snap to stumps.
+  - Rubble: most pieces lost and the rest pancaked down to the ground.
+  - Craters (a scorched dip with an earth rim) keep clear of dug pits. Trenches come later.
+- **Tests:** `rts/tests_r5.rs` (no pad or scaffold, the earth patch, holes cut the tile, holes deepen with progress, bags burst and craters appear, slabs slump in Rubble, craters clear of pits) and `tests_r5a/b/c.rs` (each field work: valid, deterministic, team colour, fewer faces half-built, inside its footprint, plus its own signature), with the new parts in `tests_moving.rs`.
 

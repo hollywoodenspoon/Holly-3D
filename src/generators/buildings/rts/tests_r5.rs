@@ -58,3 +58,37 @@ fn a_hole_cuts_the_ground_tile() {
         assert!(!(c.x.abs() < 0.65 && c.y.abs() < 0.35), "grass over the hole at {c}");
     }
 }
+
+fn damaged(kind: BuildingKind, d: super::RtsDamage) -> EditablePoly {
+    let mut p = BuildingParams::of(kind);
+    p.rts.ground = GroundTile::None;
+    p.rts.damage = d;
+    let m = p.build();
+    m.validate().unwrap();
+    m
+}
+
+#[test]
+fn field_damage_bursts_bags_and_leaves_craters() {
+    use super::RtsDamage as D;
+    let bags = |m: &EditablePoly| m.polygons.values().filter(|q| q.material_id == ids::CANVAS).count();
+    let (intact, heavy, rubble) = (damaged(BuildingKind::SandbagLine, D::Intact), damaged(BuildingKind::SandbagLine, D::Heavy), damaged(BuildingKind::SandbagLine, D::Rubble));
+    assert!(bags(&intact) > bags(&heavy) && bags(&heavy) > bags(&rubble), "bags lost as damage grows");
+    assert!(has(&heavy, ids::SAND), "spilled sand");
+    assert!(has(&damaged(BuildingKind::SandbagLine, D::Damaged), sid::CHARRED), "a crater");
+    assert!(!has(&heavy, sid::REBAR), "no building rubble on field works");
+    assert_eq!(heavy.counts(), damaged(BuildingKind::SandbagLine, D::Heavy).counts(), "deterministic");
+}
+
+#[test]
+fn big_pieces_slump_in_rubble() {
+    use super::RtsDamage as D;
+    let top = |d| damaged(BuildingKind::TWalls, d).bounds().unwrap().max.z;
+    assert!(top(D::Rubble) < top(D::Intact) * 0.6, "T-walls slump: {} vs {}", top(D::Rubble), top(D::Intact));
+}
+
+#[test]
+fn craters_keep_clear_of_dug_pits() {
+    let m = damaged(BuildingKind::MortarPit, super::RtsDamage::Destroyed);
+    assert!((m.bounds().unwrap().min.z + 1.0).abs() < 0.05, "pit still dug");
+}
