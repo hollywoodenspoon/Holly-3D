@@ -87,6 +87,16 @@ pub fn export_states(ed: &mut Editor) {
     }
 }
 
+/// Tools -> Export RTS States (.glb)...
+pub fn export_rts_states(ed: &mut Editor) {
+    let name = ed.selected_rts().map_or("rts".into(), |(p, _)| crate::editor::mech::pose_states::slug(p.kind.label()));
+    let d = rfd::FileDialog::new().add_filter(Format::Glb.label(), &["glb"]).set_file_name(format!("{name}.glb"));
+    if let Some(p) = d.save_file() {
+        let r = ed.export_rts_states(&p).map(|_| ());
+        ed.report(r);
+    }
+}
+
 pub fn menu(ui: &mut egui::Ui, ed: &mut Editor) {
     let any_selected = ed.scene.objects.values().any(|o| o.selected);
     let items: [MenuItem; 7] = [

@@ -47,7 +47,7 @@ pub const EMBER_GLOW: f32 = 6.0;
 
 /// Flat preview colour of an ID (browser thumbnails).
 pub fn swatch(id: u16) -> [f32; 3] {
-    ROWS.get((id as usize).wrapping_sub(1)).map_or([0.6; 3], |r| r.2)
+    ROWS.get((id as usize).wrapping_sub(1)).map(|r| r.2).or_else(|| super::rts_pack::swatch(id)).unwrap_or([0.6; 3])
 }
 
 /// The pack's materials, IDs 1..=29 in order (`photo` = Photo style).

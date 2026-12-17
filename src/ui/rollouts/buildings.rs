@@ -4,16 +4,19 @@
 use super::spline::grid;
 use super::worlds::{row, seed_row};
 use crate::generators::buildings::{BuildingKind, BuildingParams, Category, Detail, MatStyle, StairKind};
+use crate::materials::MultiPreset;
 use crate::ui::properties::content_w;
 use crate::ui::widgets::{Track, dim};
 use bevy_egui::egui::{self, RichText};
 
-/// Building Parameters. Returns the new material style when the user
-/// switched it (the caller reassigns the matching pack) and the Destruction
+/// Building Parameters. Returns the material pack to assign when the user
+/// switched style, faction or to / from an RTS type, and the Destruction
 /// rollout's ember-glow request.
-pub fn params(ui: &mut egui::Ui, t: &mut Track, p: &mut BuildingParams) -> (Option<MatStyle>, super::ruin::Out) {
+pub fn params(ui: &mut egui::Ui, t: &mut Track, p: &mut BuildingParams) -> (Option<MultiPreset>, super::ruin::Out) {
     ui.label(RichText::new("Building / Prop Type").strong());
+    let was = p.pack();
     kind_combo(ui, t, p);
+    let switched = (p.pack() != was).then(|| p.pack());
     ui.label(dim(p.kind.category().label()));
     seed_row(ui, t, &mut p.seed);
     grid(ui, "building_params", |ui| {
@@ -44,6 +47,11 @@ pub fn params(ui: &mut egui::Ui, t: &mut Track, p: &mut BuildingParams) -> (Opti
     }
     t.r(ui.checkbox(&mut p.emissive, "Emissive Lights"))
         .on_hover_text("Lit windows, lamps, lanterns, neon signs and forge fires glow; off = dark glass");
+    if p.kind.category() == Category::Rts {
+        ui.separator();
+        let pack = super::rts::rts(ui, t, &mut p.rts, &mut p.ruin, p.kind == BuildingKind::StorageSilo);
+        return (switched.or(pack), super::ruin::Out::default());
+    }
     ui.horizontal(|ui| {
         ui.label("Detail:");
         for d in Detail::ALL {
@@ -100,12 +108,12 @@ pub fn params(ui: &mut egui::Ui, t: &mut Track, p: &mut BuildingParams) -> (Opti
         for s in MatStyle::ALL {
             if ui.selectable_label(p.style == s, s.label()).on_hover_text(style_tip(s)).clicked() && p.style != s {
                 p.style = s;
-                style = Some(s);
+                style = Some(s.pack());
                 (t.started, t.changed) = (true, true);
             }
         }
     });
-    (style, out)
+    (switched.or(style), out)
 }
 
 fn style_tip(s: MatStyle) -> &'static str {
@@ -132,6 +140,7 @@ fn kind_combo(ui: &mut egui::Ui, t: &mut Track, p: &mut BuildingParams) {
                         ruin: p.ruin.clone(),
                         detail: p.detail,
                         lot: p.lot,
+                        rts: p.rts.clone(),
                         ..BuildingParams::of(k)
                     };
                     (t.started, t.changed) = (true, true);

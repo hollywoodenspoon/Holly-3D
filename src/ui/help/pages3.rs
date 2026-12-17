@@ -133,3 +133,38 @@ pub const MECH_STATES: Page = Page {
         ShowMe("Save a Pose State", Show::Act(Action::SavePoseState)),
     ],
 };
+
+pub const RTS_BASE: Page = Page {
+    id: "rts-base",
+    title: "20. RTS Base Prefabs",
+    blocks: &[
+        P("Buildings for a real-time strategy base: each one stands on a raised pad and a diorama ground tile, builds up in steps behind scaffolding, and wrecks through five damage states."),
+        H("Place one"),
+        Steps(&[
+            "Open the Prefab Library (🏠 Prefabs) or the Create tab's Buildings & Props, pick RTS Base, then a building: Command Centre, Base Power Plant, Barracks, Vehicle Factory, Ore Refinery, Storage Silo, Radar / Comms Centre, Airfield, Helipad, Naval Yard, Tech Lab or Repair Bay, or a field work: Sandbag Wall, Blast Barriers, Concrete T-Walls, Pillbox, Command Bunker, Foxhole, Razor Wire, Tank Barriers, Machine-Gun Nest, Mortar Pit, Vehicle Revetment, Checkpoint, Base Wall and Gate, Guard Tower, Searchlight Tower, Gun Emplacement or Anti-Aircraft Pit. Field works stand on the ground with dug pits, without a pad or scaffold.",
+            "The prefab gets the faction's material pack. Team-colour areas use Material ID 64, which a game recolours per player.",
+        ]),
+        H("The RTS Base rollout (Modify tab)"),
+        Steps(&[
+            "Faction: Olive Drab, Desert Tan or Urban Grey.",
+            "Build Progress: 0 to 100 %, or click a Step from 0 (marked out) to 5 (complete). The part being built is cut at a rising level and capped, so walls look half built. Scaffolding, stakes and crates go when the building is complete, and the team trim goes on.",
+            "Damage State: Intact, Damaged, Heavily Damaged, Destroyed or Rubble. The pad and tile never wreck. Team trim burns off from Destroyed on.",
+            "Ground Tile: Grass, Dirt, Sand, Concrete, Snow or None. Pad and Bevelled Edge switch the slab and its bevel.",
+        ]),
+        H("Export for a game"),
+        Steps(&[
+            "Select one RTS building, then Tools, Export RTS States (.glb)..., and pick a file name.",
+            "It writes a .glb for every Build Step (0–5) and every damage state, each twice: _tile with the ground tile and _pad with the pad only.",
+            "Each wrecked state has empty fx_fire_0, fx_smoke_0, fx_sparks_0… nodes where the game spawns its own fire, smoke and sparks.",
+            "A .json note lists the states and files, the footprint in metres and 1 m cells, the effect points, and the shared teamcolor material. Axes: metres, +Y up, +Z forward.",
+            "Finished, intact states keep the moving parts (radar dish, factory door, hangar doors, dock crane top, repair arms, gun mounts, checkpoint boom, sliding gate, searchlight) as their own nodes at their pivots; the .json lists each one's motion, axis and stops.",
+        ]),
+        H("Moving parts"),
+        Steps(&[
+            "Select one RTS building with moving parts, then Tools, Rig RTS Moving Parts.",
+            "The body becomes an Editable Poly and each part its own object on a hinge or a slider, with its stops.",
+            "Turn or slide a part with its joint in the Hierarchy tab, then Save Pose State (for example door open). Undo goes back to the building.",
+        ]),
+        ShowMe("Open the Prefab Library", Show::Act(Action::BuildingsBrowser)),
+    ],
+};

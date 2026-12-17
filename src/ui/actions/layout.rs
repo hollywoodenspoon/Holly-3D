@@ -114,6 +114,8 @@ pub const MENUS: &[(&str, &[Entry])] = &[
             A(ContactSets),
             Entry::Sub("Pose States & Mech Export", MECH_EXPORT),
             A(BuildingsBrowser),
+            A(ExportRtsStates),
+            A(RigRtsParts),
             A(CharacterStudio),
             A(FaceCloner),
             Sep,

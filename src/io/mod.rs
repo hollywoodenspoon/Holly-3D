@@ -9,11 +9,14 @@ pub mod gltf_export;
 pub mod gltf_import;
 pub mod mech_export;
 pub mod obj;
+pub mod rts_export;
 pub mod scene_file;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_mech;
+#[cfg(test)]
+mod tests_rts;
 
 use crate::materials::Material;
 use crate::mesh::EditablePoly;

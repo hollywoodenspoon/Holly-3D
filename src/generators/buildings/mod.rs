@@ -38,6 +38,7 @@ pub mod parts;
 mod residential_a;
 mod residential_b;
 mod rooms;
+pub mod rts;
 mod rural;
 mod services;
 mod services_b;
@@ -144,6 +145,8 @@ pub struct BuildingParams {
     pub detail: Detail,
     /// Garden, driveway, garage and fence (Residential prefabs).
     pub lot: Lot,
+    /// RTS Base: faction, Build Progress, damage state, pad and ground tile.
+    pub rts: rts::RtsParams,
 }
 
 impl Default for BuildingParams {
@@ -169,6 +172,7 @@ impl BuildingParams {
             ruin: RuinParams::default(),
             detail: Detail::Standard,
             lot: Lot::default(),
+            rts: rts::RtsParams::default(),
         }
     }
 
@@ -177,6 +181,9 @@ impl BuildingParams {
         if self.kind == BuildingKind::RubblePile {
             let half = bevy::math::Vec2::new(self.width, self.length) * 0.5;
             return ruin::rubble_pile(half, &self.ruin, false);
+        }
+        if self.kind.category() == Category::Rts {
+            return rts::build(self);
         }
         let mut m = self.build_intact();
         ruin::apply(&mut m, &self.ruin, self.kind.is_medieval());
@@ -268,6 +275,7 @@ impl BuildingParams {
             }
             Category::Rooms => rooms::build(&mut b, hx, hy),
             Category::Vehicles => cars::build(&mut b, hx, hy),
+            Category::Rts => unreachable!("RTS prefabs build in `rts`"),
         }
         b.kit.finish()
     }

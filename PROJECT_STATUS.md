@@ -2332,3 +2332,78 @@ No new GPU features yet; this makes the next parity steps safe and visible.
 - **Export States…** writes `<name>_<state>.glb` per state with the nodes `body` (everything else, merged), `turret` (origin on its turning axis) and `gun` (child of `turret`, origin on its pitch axis), team faces on one `teamcolor` material, plus `<name>.json`: units, axes (+Y up, +Z forward, +X left), pivots, axes and limits, and each state's turret angle and gun pitch. Code: `src/assembly/poses.rs`, `src/io/mech_export.rs`, `gltf_export::export_tree`, `src/editor/mech/pose_states.rs`.
 - **Tests:** `spider_flags_its_turret_and_gun`, `loading_a_state_restores_the_pose`, `split_keeps_turret_and_gun_out_of_the_body`, `nodes_sit_on_their_pivots`, `team_faces_share_the_teamcolor_material`, `export_states_writes_one_glb_per_state_and_a_note`.
 - **Not done yet:** no timeline or clips. Gun elevation either comes from rotating the `gun` node on the sprite side or from saving extra states.
+
+## 83. RTS Base Prefabs: R1 framework + Barracks
+- **RTS Base category** in Buildings & Props and the Prefab Library (`src/generators/buildings/rts/`), with the **Barracks** as the reference template for the R2 buildings: two low wings either side of a taller entrance block, a parade strip, a flag mast, framed barred windows, a steel door (its own part, for R3 joints), a canopy and lamp, roof units, a water tank and a comms whip.
+- **Factions:** three packs, *RTS Faction Pack: Olive Drab / Desert Tan / Urban Grey* (`src/materials/rts_pack.rs`). Each one is the Settlement IDs 1–29, plus RTS IDs 30–40 (faction paint, dark paint, pad concrete, canvas, hazard yellow, scaffold tube, boards, grass, sand, snow and tile earth), plus **ID 64 Team Colour** with *Team Coloured* on. Switching faction reassigns the pack.
+- **Pad and ground tile** (`rts/pad.rs`): a concrete slab with an optional bevel and hazard corner marks, on a Grass, Dirt, Sand, Concrete or Snow diorama tile with earth sides (or None). The tile top is at z = 0. Neither one is ever wrecked.
+- **Build stages** (`rts/site.rs`): each stage is built into its own kit (Marked out, Foundation, Frame, Walls, Roof & fittings, Team trim, Scaffold). Build Progress composes them. The stage being built is cut at a rising level and capped (`rts/clip.rs`), so it is never hollow. The Step 0–5 buttons set 0/20/…/100 %. Scaffold (standards, ledgers, boards, rails, braces) goes up with the frame, and a site crane is added on footprints of 14 m and up. Marked-out stakes, tape and crates show until the building is complete, then the scaffold goes and the team trim goes on.
+- **Damage:** Intact, Damaged, Heavily Damaged, Destroyed and Rubble map to Ruin Intact, Light, Heavy, Ruin and Rubble, applied to the body only. Team trim (ID 64) turns charred from Destroyed on.
+- **Effect points** (`rts/effects.rs`): fire, smoke and sparks positions on the wrecked body's upward faces (smoke from the top third), more for heavier damage, spaced apart, deterministic. `rts::effect_points` is ready for R3 export.
+- **UI:** an *RTS Base* rollout (`src/ui/rollouts/rts.rs`) with Faction, Build Progress % with Step buttons, Damage State, the wreck seed and embers, Ground Tile, Pad and Bevelled Edge. Help page "20. RTS Base Prefabs".
+- **Tests:** `every_build_step_and_damage_state_is_valid`, `building_up_adds_parts_and_cuts_the_rising_stage`, `scaffold_and_site_parts_are_temporary_and_trim_comes_last`, `pad_and_tile_survive_damage_and_trim_burns_off`, `effect_points_grow_with_damage`, `factions_pick_their_pack_with_a_team_colour`, `clip_keeps_a_closed_box_closed`; also `all_200_types_build_valid_deterministic_meshes` and the pack round-trip.
+- **Next:** R2, the other core buildings, built from the Barracks template. R3, Export RTS States (a .glb per build step and damage state, tile and pad-only versions, effect points as empty nodes plus JSON).
+
+## 84. RTS Base Prefabs: R2, the other six core buildings
+- All seven wave-1 buildings are now in the RTS Base category, each built through the same five stages, damage states, pad and tile as the Barracks (`src/generators/buildings/rts/`).
+- **Command Centre** (`command.rs`): a stepped two-storey HQ with a roof helipad, a lattice mast, a roof dish and team bands.
+- **Base Power Plant** (`power.rs`): a turbine hall with a roof monitor, a hazard-banded exhaust stack fed by pipes (its top is the smoke point), a transformer yard with a gantry, in a fenced compound.
+- **Vehicle Factory** (`factory.rs`): a barrel-roofed hangar with a roller door, a gantry crane inside and an office annex.
+- **Ore Refinery** (`refinery.rs`): a processing hall, three domed tanks with ladders and a catwalk, an inclined conveyor from a feed hopper, a canopied truck bay with a receiving pit, and a slewing crane built around its own pivot (for R3 joints).
+- **Storage Silo** (`silo.rs`): twin silos with a top gantry, a caged ladder, hatches and a control hut; a sight gauge shows the new **Fill Level %** (RTS rollout, Storage Silo only).
+- **Radar / Comms Centre** (`radar.rs`): an operations hut, a 15 m lattice mast with a beacon, and a dish on a slewing pedestal (its own part, it turns), in a fenced compound. The mast goes up in the Roof stage so the scaffold stays the hut's height.
+- Shared parts in `rts/parts.rs`: `shell`, `facade`, `lattice`, `dish`, `fence`, `ladder`, `band`.
+- **Tests:** `rts/tests_r2a.rs` and `tests_r2b.rs` check each building's signature materials, lights on/off, fewer parts at 50 %, staying inside the footprint, and the silo gauge rising with Fill Level; `all_206_types_build_valid_deterministic_meshes` covers every kind.
+- **Next:** R3, Export RTS States.
+
+## 85. RTS Base Prefabs: R3, Export RTS States
+- **Tools → Export RTS States (.glb)...** (action `ExportRtsStates`, enabled when one RTS Base building is selected; `src/editor/rts_export.rs`, `src/io/rts_export.rs`).
+- Writes `<name>_build_0..5` and `<name>_intact / damaged / heavily_damaged / destroyed / rubble`, each as `_tile.glb` (with the ground tile; Grass if the prefab has None) and `_pad.glb` (pad only). The body is one `body` node; team-colour faces share the `teamcolor` material, other materials keep their plain names.
+- Wrecked states carry empty `fx_fire_N`, `fx_smoke_N`, `fx_sparks_N` nodes at the effect points.
+- `<name>.json`: kind, faction, units and axes (metres, +Y up, +Z forward), footprint in metres plus 1 m cells, pad and tile margins, team material, build steps, and every state with its files, progress, damage and effect points. `moving_nodes` is empty until the jointed moving parts (dish, doors, crane) and per-pose exports land.
+- `BUILD_STEPS` (5) now lives in `rts/mod.rs`, shared by the rollout and the export; `PAD_MARGIN` / `TILE_MARGIN` are re-exported.
+- **Tests** (`src/io/tests_rts.rs`): every state with tile and pad is written and listed, build vs damage kinds, glbs parse with a `body` mesh and `teamcolor`, the Destroyed state has fx nodes matching the JSON, the pad version has no ground tile, non-RTS kinds are refused, and the editor exports the selected building.
+- Help page "20. RTS Base Prefabs" gains an *Export for a game* section.
+- The export code was drafted by DeepSeek V4 Pro from a written spec, then reviewed, fixed and tested here.
+- **Next:** R4, wave 2 advanced buildings; jointed moving parts and per-pose exports.
+
+## 86. RTS Base Prefabs: R4, five advanced buildings
+
+Five more RTS Base buildings, each with the build stages, damage states and team trim from R1 (`src/generators/buildings/rts/`):
+
+- **Airfield** (36 x 24, `airfield.rs`): an asphalt strip with centreline dashes and threshold bars, a taxiway apron, an arched hangar with its doors slid open, and a control tower with a glazed cab, beacon and windsock.
+- **Helipad** (14 x 14, `helipad.rs`): a raised round pad with a ring, an H and perimeter lights, an operations hut at the back, a windsock and a fuel bowser.
+- **Naval Yard** (28 x 20, `naval.rs`): the front of the tile is water (`pad.rs` cuts a basin below `WATER_Z`, with a concrete quay wall). On the quay are a boat shed, bollards and fenders, a slipway into the water, a rail-mounted slewing dock crane (built round its own axis, ready for moving parts) and a moored patrol boat. The scaffold wraps only the shed (`Site::scaffold_box`), and the site stakes and crates stay on land.
+- **Tech Lab** (16 x 14, `techlab.rs`): a two-storey block with curtain-wall glass, a glazed atrium, a dome, a dish and antennas on the roof, and a rear plant yard.
+- **Repair Bay** (16 x 16, `repair.rs`): an open bay with hazard markings, a gantry with a hoist, two jointed repair arms (each built round its own pivot) and a workshop hut.
+
+Tests: `tests_r4a.rs` (Airfield, Tech Lab and Repair Bay signatures, determinism, footprint), `tests_r4h.rs` (Helipad) and `tests_r4n.rs` (water level, boat and team only when complete, scaffold kept off the water). Check renders were reviewed at 70 %, complete and heavy damage.
+
+## 87. RTS Base Prefabs: moving parts
+
+- **Generator** (`rts/moving.rs`): `Site::part(name, motion, pivot, axis, limits, |k| ...)` builds a moving part in its own kit, in the Roof stage's frame (so the turned Naval Yard works). `rts::build_split(p, true)` returns the body without them plus a `MovingPart` list (name, Turn or Slide, pivot, axis, stops, mesh), only when the building is finished and intact. Otherwise, and in a plain `build`, they are merged into the Roof stage, so every other state is unchanged.
+- **Parts:**
+  - Radar Centre: `dish` (turns).
+  - Vehicle Factory: `door` (slides up 0 to 4.2 m). It is now built shut.
+  - Airfield: `door_left` and `door_right` (slide in to close).
+  - Naval Yard: `crane_top` (turns).
+  - Repair Bay: `arm_left` and `arm_right` (turn within ±150°).
+- **Export RTS States:** finished, intact files carry each part as its own node at its pivot. The JSON `moving_nodes` lists node, motion, pivot, axis (Y-up), units and limits, and each state row says `moving_nodes_separate`.
+- **Rig RTS Moving Parts** (Tools menu, `src/editor/rts_rig.rs`): turns the selected building into an Editable Poly body (grounded) plus one object per part, on a Revolute or Slider joint with its stops, ready for Pose States. One undo step.
+- Tests: `rts/tests_moving.rs` (names, no lost polygons, pivots inside the footprint, merged while building or damaged), `io/tests_rts.rs` (dish node and JSON) and `editor/tests_rts_rig.rs` (objects, joints, turning the dish, door stops, undo).
+
+## 88. RTS Base Prefabs R5: field fortifications
+
+- **Seventeen field works** (Prefab Library, RTS Base): Sandbag Wall (Field), Blast Barriers, Concrete T-Walls, Pillbox, Command Bunker, Foxhole, Razor Wire, Tank Barriers, Machine-Gun Nest, Mortar Pit, Vehicle Revetment, Checkpoint, Base Wall and Gate, Guard Tower, Searchlight Tower, Gun Emplacement and Anti-Aircraft Pit. Each one is in its own module in `rts/field/`, dispatched from `rts/field.rs`.
+- **On the ground:** field works have no pad and no scaffold; the Marked stage is tape and stakes. `Site::hole(min, max, depth)` digs a pit. `rts/ground.rs` cuts the holes into the ground tile, or, with Ground Tile None, into a small earth patch, with earth walls and a dirt floor. Holes open from 20 % and are fully dug by 40 % of Build Progress.
+- **Stages for field works:** Foundation is digging and berms; Frame is revetment, pickets and frames; Walls is the main body; Roof is fittings and weapons; Team is the team-colour trim.
+- **Shared pieces** (`rts/fparts.rs`): sandbags, bag lines and rings, berms and berm rings, wire coils, pickets, barrier cubes, concrete teeth, steel hedgehogs and camouflage nets.
+- **Moving parts:** Machine-Gun Nest `gun`, Checkpoint `boom` (lifts 0 to 85°), Base Wall and Gate `gate` (slides 4.2 m), Searchlight Tower `light`, Gun Emplacement `turret` and Anti-Aircraft Pit `gun`. Like the other parts, they export as their own nodes and can be rigged with Rig RTS Moving Parts.
+- **Damage** (`rts/field_damage.rs`, in place of the building Ruin pass): every connected piece (a sandbag, barrier, tooth, slab or beam) is kept, knocked askew or blown away. A blown-away piece leaves spilled sand with a burst bag, concrete chunks or a fallen plank.
+  - Damaged: about 12 % of pieces lost and one shell crater.
+  - Heavily Damaged: about 35 % lost, two craters, scorching, and big slabs lean.
+  - Destroyed: over half lost; anything resting above 1.5 m falls and tall pieces snap to stumps.
+  - Rubble: most pieces lost and the rest pancaked down to the ground.
+  - Craters (a scorched dip with an earth rim) keep clear of dug pits. Trenches come later.
+- **Tests:** `rts/tests_r5.rs` (no pad or scaffold, the earth patch, holes cut the tile, holes deepen with progress, bags burst and craters appear, slabs slump in Rubble, craters clear of pits) and `tests_r5a/b/c.rs` (each field work: valid, deterministic, team colour, fewer faces half-built, inside its footprint, plus its own signature), with the new parts in `tests_moving.rs`.
+

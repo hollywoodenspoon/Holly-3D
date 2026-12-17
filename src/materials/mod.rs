@@ -14,6 +14,7 @@ pub mod presets;
 pub mod principled;
 pub mod proc_engine;
 pub mod relief;
+pub mod rts_pack;
 pub mod preview;
 pub mod shading;
 #[cfg(test)]
