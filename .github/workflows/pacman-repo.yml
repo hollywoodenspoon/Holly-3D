@@ -69,6 +69,8 @@ jobs:
           chown -R builder /out
           su builder -c "cd /out && repo-add '$REPO_NAME.db.tar.gz' ilex-*.pkg.tar.zst"
           # Release assets cannot be symlinks; pacman asks for plain <name>.db / .files.
+          # repo-add made those names symlinks to the .tar.gz files: replace them.
+          rm -f "$REPO_NAME.db" "$REPO_NAME.files"
           cp -L "$REPO_NAME.db.tar.gz" "$REPO_NAME.db"
           cp -L "$REPO_NAME.files.tar.gz" "$REPO_NAME.files"
 
